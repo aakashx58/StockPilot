@@ -6,18 +6,18 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/product_image.dart';
 import '../../../../data/models/product.dart';
 
-/// Ranked \"Popular right now\" row with quick add-to-cart.
+/// "Popular right now" row with quick add-to-cart.
 class HomePopularTile extends StatelessWidget {
   const HomePopularTile({
     super.key,
     required this.product,
-    required this.rank,
+    this.rank,
     required this.onTap,
     required this.onAdd,
   });
 
   final Product product;
-  final int rank;
+  final int? rank;
   final VoidCallback onTap;
   final VoidCallback? onAdd;
 
@@ -27,7 +27,6 @@ class HomePopularTile extends StatelessWidget {
     final scheme = theme.colorScheme;
     final colors = AppColors.of(context);
     final outOfStock = product.stock <= 0;
-    final rankColor = rank <= 3 ? scheme.primary : scheme.onSurfaceVariant;
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -37,19 +36,21 @@ class HomePopularTile extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(10.w, 10.h, 6.w, 10.h),
           child: Row(
             children: [
-              SizedBox(
-                width: 22.w,
-                child: Text(
-                  '$rank',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: rankColor,
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w900,
+              if (rank != null) ...[
+                SizedBox(
+                  width: 22.w,
+                  child: Text(
+                    '$rank',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: rank! <= 3 ? scheme.primary : scheme.onSurfaceVariant,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(width: 4.w),
+                SizedBox(width: 4.w),
+              ],
               ClipRRect(
                 borderRadius: BorderRadius.circular(12.r),
                 child: Container(

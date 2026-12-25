@@ -14,6 +14,7 @@ import '../../features/dashboard/view/session_scope.dart';
 import '../../features/home/view/home_page.dart';
 import '../../features/notifications/view/notification_page.dart';
 import '../../features/onboarding/view/onboarding_page.dart';
+import '../../features/orders/view/orders_page.dart';
 import '../../features/products/bloc/product_detail_bloc.dart';
 import '../../features/products/bloc/product_form_bloc.dart';
 import '../../features/products/bloc/products_bloc.dart';
@@ -158,6 +159,13 @@ class AppRouter {
             path: AppRoutes.cart,
             pageBuilder: (context, state) =>
                 MaterialPage(key: state.pageKey, child: const CartPage()),
+          ),
+          // Shopper-only order history, opened from bottom navigation. RBAC
+          // guard sends admin accounts back to Home.
+          GoRoute(
+            path: AppRoutes.orders,
+            pageBuilder: (context, state) =>
+                MaterialPage(key: state.pageKey, child: const OrdersPage()),
           ),
           // Order matters: `new` and `:id/edit` before `:id`.
           GoRoute(
