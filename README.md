@@ -16,12 +16,18 @@ A product catalogue, user and role management console with two roles:
 
 # Screenshots
 
-<img width="1344" height="2992" alt="Screenshot_1798214922" src="https://github.com/user-attachments/assets/8689bbc6-d948-4724-bb64-2e3a4070040e" />
-<img alt="Screenshot_1798214408" src="https://github.com/user-attachments/assets/b553d03a-eb75-4fea-b3b7-b2dd6a4ac6ce" />
-<img alt="Screenshot_1798214404" src="https://github.com/user-attachments/assets/dacb72df-0d5b-411d-baed-6ee11d9f2d88" />
-<img alt="Screenshot_1798214396" src="https://github.com/user-attachments/assets/aa87f40d-a2a2-4878-95a5-b6c9a632d592" />
-<img alt="Screenshot_1798214391" src="https://github.com/user-attachments/assets/59adeccd-8010-4d9c-a4fc-89006ab23d40" />
-<img alt="Screenshot_1798214456" src="https://github.com/user-attachments/assets/42817b8d-d540-4e53-a7ea-792f99cab5ae" />
+<p align="center"><i>Click an image to open it full size.</i></p>
+
+<div align="center">
+
+[<img src="https://github.com/user-attachments/assets/8689bbc6-d948-4724-bb64-2e3a4070040e" alt="Onboarding" width="200"/>](https://github.com/user-attachments/assets/8689bbc6-d948-4724-bb64-2e3a4070040e)
+[<img src="https://github.com/user-attachments/assets/59adeccd-8010-4d9c-a4fc-89006ab23d40" alt="Login screen" width="200"/>](https://github.com/user-attachments/assets/59adeccd-8010-4d9c-a4fc-89006ab23d40)
+[<img src="https://github.com/user-attachments/assets/dacb72df-0d5b-411d-baed-6ee11d9f2d88" alt="Products dashboard" width="200"/>](https://github.com/user-attachments/assets/dacb72df-0d5b-411d-baed-6ee11d9f2d88)
+[<img src="https://github.com/user-attachments/assets/b553d03a-eb75-4fea-b3b7-b2dd6a4ac6ce" alt="Product detail" width="200"/>](https://github.com/user-attachments/assets/b553d03a-eb75-4fea-b3b7-b2dd6a4ac6ce)
+[<img src="https://github.com/user-attachments/assets/42817b8d-d540-4e53-a7ea-792f99cab5ae" alt="Users management" width="200"/>](https://github.com/user-attachments/assets/42817b8d-d540-4e53-a7ea-792f99cab5ae)
+[<img src="https://github.com/user-attachments/assets/aa87f40d-a2a2-4878-95a5-b6c9a632d592" alt="User product list" width="200"/>](https://github.com/user-attachments/assets/aa87f40d-a2a2-4878-95a5-b6c9a632d592)
+
+</div>
 
 
 ## Default accounts
