@@ -17,6 +17,10 @@ final class ProductsState extends Equatable {
     this.deletingIds = const {},
     this.error,
     this.message,
+    this.homeStatus = ProductsStatus.initial,
+    this.homeProducts = const [],
+    this.homeTotal = 0,
+    this.homeError,
   });
 
   final ProductsStatus status;
@@ -37,6 +41,13 @@ final class ProductsState extends Equatable {
   final String? error;
   final UiMessage? message;
 
+  /// Home landing data: independent of the Products tab's search/category
+  /// filters so Home always shows the full curated catalogue.
+  final ProductsStatus homeStatus;
+  final List<Product> homeProducts;
+  final int homeTotal;
+  final String? homeError;
+
   String categoryName(String slug) =>
       categories.where((c) => c.slug == slug).firstOrNull?.name ??
       Formatters.humanize(slug);
@@ -56,6 +67,11 @@ final class ProductsState extends Equatable {
     Set<int>? deletingIds,
     String? error,
     UiMessage? message,
+    ProductsStatus? homeStatus,
+    List<Product>? homeProducts,
+    int? homeTotal,
+    String? homeError,
+    bool clearHomeError = false,
   }) => ProductsState(
     status: status ?? this.status,
     products: products ?? this.products,
@@ -70,6 +86,10 @@ final class ProductsState extends Equatable {
     deletingIds: deletingIds ?? this.deletingIds,
     error: error ?? this.error,
     message: message ?? this.message,
+    homeStatus: homeStatus ?? this.homeStatus,
+    homeProducts: homeProducts ?? this.homeProducts,
+    homeTotal: homeTotal ?? this.homeTotal,
+    homeError: clearHomeError ? null : (homeError ?? this.homeError),
   );
 
   @override
@@ -87,5 +107,9 @@ final class ProductsState extends Equatable {
     deletingIds,
     error,
     message,
+    homeStatus,
+    homeProducts,
+    homeTotal,
+    homeError,
   ];
 }

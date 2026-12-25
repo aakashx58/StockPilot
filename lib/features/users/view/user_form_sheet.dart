@@ -5,13 +5,20 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_dialogs.dart';
 import '../../../core/widgets/password_field.dart';
+import '../../../core/widgets/role_selector.dart';
 import '../../../data/models/app_user.dart';
 import '../../../data/repositories/user_repository.dart';
+import '../../auth/bloc/auth_bloc.dart';
 import '../bloc/users_bloc.dart';
 
 /// Opens the add/edit bottom sheet and dispatches the result to [UsersBloc].
 Future<void> openUserForm(BuildContext context, {AppUser? user}) async {
   final bloc = context.read<UsersBloc>();
+  final currentUserId = switch (context.read<AuthBloc>().state) {
+    Authenticated(:final user) => user.id,
+    _ => null,
+  };
+  final isSelf = user != null && user.id == currentUserId;
   final takenEmails = bloc.state.users
       .where((u) => u.id != user?.id)
       .map((u) => u.email)
@@ -23,7 +30,8 @@ Future<void> openUserForm(BuildContext context, {AppUser? user}) async {
     showDragHandle: true,
     useSafeArea: true,
     constraints: BoxConstraints(maxWidth: 560.w),
-    builder: (_) => _UserFormSheet(user: user, takenEmails: takenEmails),
+    builder: (_) =>
+        _UserFormSheet(user: user, takenEmails: takenEmails, isSelf: isSelf),
   );
   if (result == null) return;
 
@@ -33,6 +41,7 @@ Future<void> openUserForm(BuildContext context, {AppUser? user}) async {
         name: result.name,
         email: result.email,
         password: result.password!,
+        role: result.role,
       ),
     );
   } else {
@@ -42,6 +51,8 @@ Future<void> openUserForm(BuildContext context, {AppUser? user}) async {
         name: result.name,
         email: result.email,
         newPassword: result.password,
+        // Guard at the bloc boundary too: nobody can change their own role.
+        role: isSelf ? null : result.role,
       ),
     );
   }
@@ -63,18 +74,24 @@ Future<void> confirmDeleteUser(BuildContext context, AppUser user) async {
 }
 
 class _UserFormResult {
-  const _UserFormResult(this.name, this.email, this.password);
+  const _UserFormResult(this.name, this.email, this.password, this.role);
 
   final String name;
   final String email;
   final String? password;
+  final UserRole role;
 }
 
 class _UserFormSheet extends StatefulWidget {
-  const _UserFormSheet({required this.user, required this.takenEmails});
+  const _UserFormSheet({
+    required this.user,
+    required this.takenEmails,
+    required this.isSelf,
+  });
 
   final AppUser? user;
   final Set<String> takenEmails;
+  final bool isSelf;
 
   @override
   State<_UserFormSheet> createState() => _UserFormSheetState();
@@ -85,6 +102,7 @@ class _UserFormSheetState extends State<_UserFormSheet> {
   late final _nameController = TextEditingController(text: widget.user?.name);
   late final _emailController = TextEditingController(text: widget.user?.email);
   final _passwordController = TextEditingController();
+  late UserRole _role = widget.user?.role ?? UserRole.user;
 
   bool get _isEdit => widget.user != null;
 
@@ -113,6 +131,7 @@ class _UserFormSheetState extends State<_UserFormSheet> {
         _nameController.text,
         _emailController.text,
         password.isEmpty ? null : password,
+        _role,
       ),
     );
   }
@@ -169,6 +188,17 @@ class _UserFormSheetState extends State<_UserFormSheet> {
                   labelText: 'Email',
                   prefixIcon: Icon(Icons.alternate_email_rounded),
                 ),
+              ),
+              SizedBox(height: 14.h),
+              RoleSelector(
+                value: _role,
+                enabled: !widget.isSelf,
+                helperText: widget.isSelf
+                    ? "You can't change your own role."
+                    : _role == UserRole.admin
+                    ? 'Admins manage products and users.'
+                    : 'Users can browse products read-only.',
+                onChanged: (role) => setState(() => _role = role),
               ),
               SizedBox(height: 14.h),
               PasswordField(

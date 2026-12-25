@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../core/ui_message.dart';
 import '../../../data/models/app_user.dart';
 import '../../../data/repositories/user_repository.dart';
@@ -33,6 +34,11 @@ class UsersBloc extends Bloc<UsersEvent, UsersState> {
         name: event.name,
         email: event.email,
         password: event.password,
+        role: event.role,
+      );
+      AppLogger.info(
+        'User created: ${user.email} (${user.role.label})',
+        tag: 'users',
       );
       emit(
         state.copyWith(
@@ -41,6 +47,10 @@ class UsersBloc extends Bloc<UsersEvent, UsersState> {
         ),
       );
     } on AppException catch (error) {
+      AppLogger.warn(
+        'User create failed for ${event.email}: ${error.message}',
+        tag: 'users',
+      );
       emit(state.copyWith(message: UiMessage(error.message, isError: true)));
     }
   }
@@ -51,7 +61,12 @@ class UsersBloc extends Bloc<UsersEvent, UsersState> {
         event.id,
         name: event.name,
         email: event.email,
+        role: event.role,
         newPassword: event.newPassword,
+      );
+      AppLogger.info(
+        'User updated: ${user.email} (${user.role.label})',
+        tag: 'users',
       );
       emit(
         state.copyWith(
@@ -60,6 +75,10 @@ class UsersBloc extends Bloc<UsersEvent, UsersState> {
         ),
       );
     } on AppException catch (error) {
+      AppLogger.warn(
+        'User update failed for ${event.email}: ${error.message}',
+        tag: 'users',
+      );
       emit(state.copyWith(message: UiMessage(error.message, isError: true)));
     }
   }
@@ -67,6 +86,7 @@ class UsersBloc extends Bloc<UsersEvent, UsersState> {
   Future<void> _onDeleted(UserDeleted event, Emitter<UsersState> emit) async {
     try {
       await _repository.delete(event.user.id);
+      AppLogger.info('User deleted: ${event.user.email}', tag: 'users');
       emit(
         state.copyWith(
           users: _loadUsers(),
@@ -74,6 +94,10 @@ class UsersBloc extends Bloc<UsersEvent, UsersState> {
         ),
       );
     } on AppException catch (error) {
+      AppLogger.warn(
+        'User delete failed for ${event.user.email}: ${error.message}',
+        tag: 'users',
+      );
       emit(state.copyWith(message: UiMessage(error.message, isError: true)));
     }
   }

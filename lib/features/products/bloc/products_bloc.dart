@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../core/ui_message.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/product.dart';
@@ -26,6 +27,7 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
   }
 
   static const pageSize = 10;
+  static const homePageSize = 20;
 
   final ProductRepository _repository;
 
@@ -33,11 +35,18 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
   /// search/category are dropped so fast typing never shows stale results.
   int _requestId = 0;
 
+  /// Same protection for the curated Home feed.
+  int _homeRequestId = 0;
+
   Future<void> _onStarted(
     ProductsStarted event,
     Emitter<ProductsState> emit,
   ) async {
-    await Future.wait([_loadCategories(emit), _loadFirstPage(emit)]);
+    await Future.wait([
+      _loadCategories(emit),
+      _loadFirstPage(emit),
+      _loadHome(emit),
+    ]);
   }
 
   Future<void> _onRefreshed(
@@ -45,8 +54,11 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     Emitter<ProductsState> emit,
   ) async {
     try {
-      await _loadFirstPage(emit, showLoading: state.products.isEmpty);
-      if (state.categories.isEmpty) await _loadCategories(emit);
+      await Future.wait([
+        _loadCategories(emit),
+        _loadFirstPage(emit, showLoading: state.products.isEmpty),
+        _loadHome(emit, showLoading: state.homeProducts.isEmpty),
+      ]);
     } finally {
       event.completer?.complete();
     }
@@ -103,7 +115,9 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     Emitter<ProductsState> emit,
   ) async {
     final query = event.query.trim();
-    if (query == state.query && state.status != ProductsStatus.failure) {
+    if (query == state.query &&
+        state.category == null &&
+        state.status != ProductsStatus.failure) {
       return;
     }
     emit(state.copyWith(query: query, clearCategory: true));
@@ -136,10 +150,29 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     } else {
       products[index] = event.product;
     }
+
+    // Keep the Home feed in sync with edits and additions.
+    final homeProducts = [...state.homeProducts];
+    final homeIndex = homeProducts.indexWhere(
+      (p) => p.id == event.product.id,
+    );
+    var homeTotal = state.homeTotal;
+    if (homeIndex >= 0) {
+      homeProducts[homeIndex] = event.product;
+    } else if (isNew && state.homeStatus == ProductsStatus.success) {
+      homeProducts.insert(0, event.product);
+      if (homeProducts.length > homePageSize) {
+        homeProducts.removeRange(homePageSize, homeProducts.length);
+      }
+      homeTotal += 1;
+    }
+
     emit(
       state.copyWith(
         products: products,
         total: isNew ? state.total + 1 : state.total,
+        homeProducts: homeProducts,
+        homeTotal: homeTotal,
         message: event.announce
             ? UiMessage(
                 isNew
@@ -160,15 +193,28 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     emit(state.copyWith(deletingIds: {...state.deletingIds, id}));
     try {
       await _repository.deleteProduct(event.product);
+      AppLogger.info(
+        'Product deleted: #${event.product.id} "${event.product.title}"',
+        tag: 'products',
+      );
       emit(
         state.copyWith(
           products: state.products.where((p) => p.id != id).toList(),
           total: max(0, state.total - 1),
+          homeProducts: state.homeProducts
+              .where((p) => p.id != id)
+              .toList(),
+          homeTotal: max(0, state.homeTotal - 1),
           deletingIds: {...state.deletingIds}..remove(id),
           message: UiMessage('"${event.product.title}" deleted'),
         ),
       );
     } on ApiException catch (error) {
+      AppLogger.warn(
+        'Product delete failed: #${event.product.id} "${event.product.title}" '
+        '- ${error.message}',
+        tag: 'products',
+      );
       emit(
         state.copyWith(
           deletingIds: {...state.deletingIds}..remove(id),
@@ -230,6 +276,62 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
       } else {
         // Keep showing the current list; just report the failed refresh.
         emit(state.copyWith(message: UiMessage(error.message, isError: true)));
+      }
+    }
+  }
+
+  /// Loads the unfiltered curated catalogue consumed by Home. Independent
+  /// request id and state slice, so Home content never flickers while the
+  /// user searches/filters the Products tab.
+  Future<void> _loadHome(
+    Emitter<ProductsState> emit, {
+    bool showLoading = true,
+  }) async {
+    final requestId = ++_homeRequestId;
+    if (showLoading) {
+      emit(
+        state.copyWith(
+          homeStatus: ProductsStatus.loading,
+          homeProducts: const [],
+          homeTotal: 0,
+          clearHomeError: true,
+        ),
+      );
+    }
+    try {
+      final page = await _repository.fetchProducts(
+        skip: 0,
+        limit: homePageSize,
+      );
+      if (requestId != _homeRequestId) return;
+      emit(
+        state.copyWith(
+          homeStatus: ProductsStatus.success,
+          homeProducts: page.items,
+          homeTotal: page.total,
+          clearHomeError: true,
+        ),
+      );
+    } on ApiException catch (error) {
+      if (requestId != _homeRequestId) return;
+      if (state.homeProducts.isEmpty) {
+        emit(
+          state.copyWith(
+            homeStatus: ProductsStatus.failure,
+            homeError: error.message,
+          ),
+        );
+      } else {
+        // Pull-to-refresh failed: keep the current feed visible.
+        emit(
+          state.copyWith(
+            homeStatus: ProductsStatus.success,
+            message: UiMessage(
+              'Could not refresh Home: ${error.message}',
+              isError: true,
+            ),
+          ),
+        );
       }
     }
   }

@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.cloco" "\0"
-            VALUE "FileDescription", "cloco" "\0"
+            VALUE "CompanyName", "StockPilot" "\0"
+            VALUE "FileDescription", "StockPilot" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "cloco" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.cloco. All rights reserved." "\0"
-            VALUE "OriginalFilename", "cloco.exe" "\0"
-            VALUE "ProductName", "cloco" "\0"
+            VALUE "InternalName", "StockPilot" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 StockPilot. All rights reserved." "\0"
+            VALUE "OriginalFilename", "stockpilot.exe" "\0"
+            VALUE "ProductName", "StockPilot" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

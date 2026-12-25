@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../core/widgets/app_layout.dart';
 import 'widgets/auth_scaffold.dart';
 
 /// Shown while the saved session is checked (`AuthStarted` is dispatched when
-/// the AuthBloc is created). The router's auth guard then moves on to the
-/// dashboard (logged in) or the login page (spec 3.1.2).
+/// the AuthBloc is created). The router's auth guard then moves on to
+/// onboarding/Home (logged in) or login.
 class SplashPage extends StatelessWidget {
   const SplashPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScaffold(
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,

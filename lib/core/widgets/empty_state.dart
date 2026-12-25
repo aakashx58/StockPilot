@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../theme/app_colors.dart';
+
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -30,7 +32,7 @@ class EmptyState extends StatelessWidget {
               width: 76.w,
               height: 76.h,
               decoration: BoxDecoration(
-                color: scheme.primaryContainer.withValues(alpha: 0.6),
+                color: AppColors.of(context).primarySoft,
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, size: 36.r, color: scheme.primary),

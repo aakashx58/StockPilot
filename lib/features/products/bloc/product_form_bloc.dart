@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../data/models/product.dart';
 import '../../../data/repositories/product_repository.dart';
 
@@ -58,8 +59,15 @@ class ProductFormBloc extends Bloc<ProductFormSubmitted, ProductFormState> {
       final saved = event.isNew
           ? await _repository.createProduct(event.draft)
           : await _repository.replaceProduct(event.draft);
+      AppLogger.info(
+        event.isNew
+            ? 'Product created: #${saved.id} "${saved.title}"'
+            : 'Product updated: #${saved.id} "${saved.title}"',
+        tag: 'products',
+      );
       emit(ProductFormState(status: ProductFormStatus.success, saved: saved));
     } on ApiException catch (error) {
+      AppLogger.warn('Product save failed: ${error.message}', tag: 'products');
       emit(
         ProductFormState(
           status: ProductFormStatus.failure,

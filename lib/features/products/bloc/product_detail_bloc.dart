@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../core/ui_message.dart';
 import '../../../data/models/product.dart';
 import '../../../data/repositories/product_repository.dart';
@@ -150,6 +151,10 @@ class ProductDetailBloc extends Bloc<ProductDetailEvent, ProductDetailState> {
         product.copyWith(stock: event.stock),
         {'stock': event.stock},
       );
+      AppLogger.info(
+        'Stock updated: #${updated.id} "${updated.title}" -> ${event.stock}',
+        tag: 'products',
+      );
       emit(
         state.copyWith(
           product: updated,
@@ -158,6 +163,11 @@ class ProductDetailBloc extends Bloc<ProductDetailEvent, ProductDetailState> {
         ),
       );
     } on ApiException catch (error) {
+      AppLogger.warn(
+        'Stock update failed: #${product.id} "${product.title}" '
+        '- ${error.message}',
+        tag: 'products',
+      );
       emit(
         state.copyWith(
           isUpdatingStock: false,

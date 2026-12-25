@@ -16,14 +16,16 @@ final class UserCreated extends UsersEvent {
     required this.name,
     required this.email,
     required this.password,
+    this.role = UserRole.user,
   });
 
   final String name;
   final String email;
   final String password;
+  final UserRole role;
 
   @override
-  List<Object?> get props => [name, email, password];
+  List<Object?> get props => [name, email, password, role];
 }
 
 final class UserUpdated extends UsersEvent {
@@ -32,6 +34,7 @@ final class UserUpdated extends UsersEvent {
     required this.name,
     required this.email,
     this.newPassword,
+    this.role,
   });
 
   final String id;
@@ -41,8 +44,11 @@ final class UserUpdated extends UsersEvent {
   /// Null/empty keeps the current password.
   final String? newPassword;
 
+  /// Null keeps the current role (used when editing your own account).
+  final UserRole? role;
+
   @override
-  List<Object?> get props => [id, name, email, newPassword];
+  List<Object?> get props => [id, name, email, newPassword, role];
 }
 
 final class UserDeleted extends UsersEvent {

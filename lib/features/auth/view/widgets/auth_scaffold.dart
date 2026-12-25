@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_layout.dart';
+import '../../../../core/widgets/app_logo.dart';
+import '../../../../core/widgets/theme_toggle_button.dart';
 
 /// Shared layout for login/register: gradient backdrop, brand mark and a
 /// centred card holding the form.
@@ -23,22 +29,23 @@ class AuthScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final colors = AppColors.of(context);
 
-    return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              scheme.primary,
-              Color.lerp(scheme.primary, scheme.tertiary, 0.7)!,
-            ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: AppScaffold(
+        backgroundColor: colors.brandGradient.first,
+        body: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: colors.brandGradient,
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: Stack(
-            children: [
+          child: SafeArea(
+            child: Stack(
+              children: [
               Center(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(20.w, 32.h, 20.w, 24.h),
@@ -50,7 +57,7 @@ class AuthScaffold extends StatelessWidget {
                         SizedBox(height: 24.h),
                         Card(
                           elevation: 6,
-                          shadowColor: Colors.black26,
+                          shadowColor: colors.shadow,
                           child: Padding(
                             padding: EdgeInsets.all(24.r),
                             child: Column(
@@ -82,15 +89,21 @@ class AuthScaffold extends StatelessWidget {
                 ),
               ),
               if (showBack)
-                const Positioned(
+                Positioned(
                   left: 4,
                   top: 4,
-                  child: BackButton(color: Colors.white),
+                  child: BackButton(color: colors.onBrand),
                 ),
+              Positioned(
+                right: 4,
+                top: 4,
+                child: ThemeToggleButton(foreground: colors.onBrand),
+              ),
             ],
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -103,22 +116,16 @@ class BrandMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final foreground = onDark ? Colors.white : scheme.primary;
+    final colors = AppColors.of(context);
+    final foreground = onDark ? colors.onBrand : scheme.primary;
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 64.w,
-          height: 64.h,
-          decoration: BoxDecoration(
-            color: foreground.withValues(alpha: onDark ? 0.18 : 0.1),
-            borderRadius: BorderRadius.circular(20.r),
-          ),
-          child: Icon(Icons.inventory_2_rounded, color: foreground, size: 32.r),
-        ),
+        AppLogo(size: 72.r),
         SizedBox(height: 12.h),
         Text(
-          'Product Manager',
+          'StockPilot',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             color: foreground,
             fontWeight: FontWeight.w800,
@@ -126,8 +133,10 @@ class BrandMark extends StatelessWidget {
           ),
         ),
         Text(
-          'Admin console',
-          style: TextStyle(color: foreground.withValues(alpha: 0.8)),
+          'Catalogue & access manager',
+          style: TextStyle(
+            color: onDark ? colors.onBrandMuted : colors.textSecondary,
+          ),
         ),
       ],
     );
@@ -149,20 +158,21 @@ class AuthFooterLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Wrap(
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(prompt, style: const TextStyle(color: Colors.white70)),
+        Text(prompt, style: TextStyle(color: colors.onBrandMuted)),
         TextButton(
           onPressed: onPressed,
-          style: TextButton.styleFrom(foregroundColor: Colors.white),
+          style: TextButton.styleFrom(foregroundColor: colors.onBrand),
           child: Text(
             action,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
               decoration: TextDecoration.underline,
-              decorationColor: Colors.white,
+              decorationColor: colors.onBrand,
             ),
           ),
         ),

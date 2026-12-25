@@ -5,30 +5,55 @@ plugins {
 }
 
 android {
-    namespace = "com.cloco.cloco"
-    compileSdk = flutter.compileSdkVersion
+    namespace = "com.stockpilot.app"
+    // flutter_local_notifications 23.x requires compileSdk 37.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Required for flutter_local_notifications (java.time desugaring).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.cloco.cloco"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        applicationId = "com.stockpilot.app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
+    // Build environments (each config lives in lib/core/config/environments/):
+    //   flutter run --flavor development  (com.stockpilot.app.dev, "StockPilot Dev")
+    //   flutter run --flavor qa           (com.stockpilot.app.test, "StockPilot Test")
+    //   flutter run --flavor production   (com.stockpilot.app, "StockPilot")
+    // Flutter forwards the picked flavor as FLUTTER_APP_FLAVOR, which selects
+    // the matching AppEnvironment unless --dart-define=APP_ENV overrides it.
+    flavorDimensions += "environment"
+    productFlavors {
+        create("development") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            manifestPlaceholders["appLabel"] = "StockPilot Dev"
+        }
+        create("qa") {
+            dimension = "environment"
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+            manifestPlaceholders["appLabel"] = "StockPilot Test"
+        }
+        create("production") {
+            dimension = "environment"
+            manifestPlaceholders["appLabel"] = "StockPilot"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -38,6 +63,10 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 flutter {

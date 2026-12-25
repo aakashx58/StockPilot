@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../data/models/app_user.dart';
 import '../../../data/repositories/auth_repository.dart';
 
@@ -21,6 +22,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Future<void> _onStarted(AuthStarted event, Emitter<AuthState> emit) async {
     final user = await _repository.currentUser();
+    AppLogger.info(
+      user == null
+          ? 'No active session'
+          : 'Session restored for ${user.email} (${user.role.label})',
+      tag: 'auth',
+    );
     emit(user == null ? const Unauthenticated() : Authenticated(user));
   }
 
@@ -34,8 +41,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         email: event.email,
         password: event.password,
       );
+      AppLogger.info(
+        'Login succeeded for ${user.email} (${user.role.label})',
+        tag: 'auth',
+      );
       emit(Authenticated(user));
     } on AppException catch (error) {
+      AppLogger.warn(
+        'Login failed for ${event.email}: ${error.message}',
+        tag: 'auth',
+      );
       emit(AuthFailure(error.message));
     }
   }
@@ -52,9 +67,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         name: event.name,
         email: event.email,
         password: event.password,
+        role: event.role,
+      );
+      AppLogger.info(
+        'Registered ${user.email} as ${user.role.label}',
+        tag: 'auth',
       );
       emit(AuthRegistered(user.email));
     } on AppException catch (error) {
+      AppLogger.warn(
+        'Registration failed for ${event.email}: ${error.message}',
+        tag: 'auth',
+      );
       emit(AuthFailure(error.message));
     }
   }
@@ -64,6 +88,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     await _repository.logout();
+    AppLogger.info('User logged out', tag: 'auth');
     emit(const Unauthenticated());
   }
 

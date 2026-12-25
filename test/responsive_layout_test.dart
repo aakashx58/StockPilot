@@ -1,11 +1,12 @@
-import 'package:cloco/app.dart';
-import 'package:cloco/core/di/injection.dart';
-import 'package:cloco/core/utils/responsive.dart';
-import 'package:cloco/data/repositories/auth_repository.dart';
-import 'package:cloco/data/repositories/user_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:stockpilot/app.dart';
+import 'package:stockpilot/core/di/injection.dart';
+import 'package:stockpilot/core/utils/responsive.dart';
+import 'package:stockpilot/data/models/app_user.dart';
+import 'package:stockpilot/data/repositories/auth_repository.dart';
+import 'package:stockpilot/data/repositories/user_repository.dart';
 
 import 'helpers/fake_api_adapter.dart';
 
@@ -38,7 +39,7 @@ void main() {
   });
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'onboarding_completed': true});
     await getIt.reset();
     await configureDependencies(httpAdapter: fakeDummyJson());
   });
@@ -47,7 +48,7 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const ProductManagerApp());
+    await tester.pumpWidget(const StockPilotApp());
     await tester.pumpAndSettle();
   }
 
@@ -67,6 +68,7 @@ void main() {
         name: 'Alexandra Montgomery-Smith',
         email: 'alexandra.montgomery@example.com',
         password: 'secret1',
+        role: UserRole.admin,
       );
       await getIt<AuthRepository>().login(
         email: 'alexandra.montgomery@example.com',
@@ -74,10 +76,10 @@ void main() {
       );
 
       await pumpAt(tester, size);
-      expect(find.text('Phone X'), findsOneWidget);
+      expect(find.text('Phone X'), findsWidgets);
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.text('Phone X'));
+      await tester.tap(find.text('Phone X').first);
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Phone X description'),

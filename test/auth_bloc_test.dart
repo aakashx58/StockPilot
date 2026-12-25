@@ -1,9 +1,9 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:cloco/data/repositories/auth_repository.dart';
-import 'package:cloco/data/repositories/user_repository.dart';
-import 'package:cloco/features/auth/bloc/auth_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:stockpilot/data/repositories/auth_repository.dart';
+import 'package:stockpilot/data/repositories/user_repository.dart';
+import 'package:stockpilot/features/auth/bloc/auth_bloc.dart';
 
 void main() {
   late SharedPreferences prefs;

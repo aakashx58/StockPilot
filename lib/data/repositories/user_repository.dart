@@ -50,10 +50,14 @@ class UserRepository {
     );
   }
 
+  /// Creates an account. Self-registration ([AuthRepository.register]) and
+  /// the Users screen pass the role explicitly; the default is least
+  /// privilege.
   Future<AppUser> create({
     required String name,
     required String email,
     required String password,
+    UserRole role = UserRole.user,
   }) async {
     if (isEmailTaken(email)) {
       throw const AppException('An account with this email already exists');
@@ -66,16 +70,19 @@ class UserRepository {
       passwordHash: PasswordHasher.hash(password, salt),
       salt: salt,
       createdAt: DateTime.now(),
+      role: role,
     );
     await _save([...getAll(), user]);
     return user;
   }
 
-  /// Updates name/email. A null or empty [newPassword] keeps the current one.
+  /// Updates name/email/role. A null or empty [newPassword] keeps the current
+  /// one; a null [role] keeps the current role.
   Future<AppUser> update(
     String id, {
     required String name,
     required String email,
+    UserRole? role,
     String? newPassword,
   }) async {
     final users = getAll();
@@ -85,9 +92,17 @@ class UserRepository {
       throw const AppException('An account with this email already exists');
     }
 
-    var updated = users[index].copyWith(
+    final current = users[index];
+    final nextRole = role ?? current.role;
+    // Even if a UI check were bypassed, never leave the app with no admin.
+    if (current.role.isAdmin && !nextRole.isAdmin && _adminCount(users) <= 1) {
+      throw const AppException('At least one admin is required');
+    }
+
+    var updated = current.copyWith(
       name: name.trim(),
       email: normalizeEmail(email),
+      role: nextRole,
     );
     if (newPassword != null && newPassword.isNotEmpty) {
       final salt = PasswordHasher.generateSalt();
@@ -102,8 +117,19 @@ class UserRepository {
   }
 
   Future<void> delete(String id) async {
-    await _save(getAll()..removeWhere((user) => user.id == id));
+    final users = getAll();
+    final index = users.indexWhere((user) => user.id == id);
+    if (index < 0) return;
+    // Even if a UI check were bypassed, never leave the app with no admin.
+    if (users[index].role.isAdmin && _adminCount(users) <= 1) {
+      throw const AppException('At least one admin is required');
+    }
+    users.removeAt(index);
+    await _save(users);
   }
+
+  int _adminCount(List<AppUser> users) =>
+      users.where((user) => user.role.isAdmin).length;
 
   Future<void> _save(List<AppUser> users) async {
     final saved = await _prefs.setString(

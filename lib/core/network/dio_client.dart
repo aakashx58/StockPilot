@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import '../config/app_environment.dart';
 import '../errors/app_exception.dart';
 
 abstract final class ApiConfig {
-  static const baseUrl = 'https://dummyjson.com';
   static const timeout = Duration(seconds: 15);
 }
 
@@ -12,10 +12,14 @@ abstract final class ApiConfig {
 ///
 /// [adapter] replaces the HTTP transport, which is how tests fake the API
 /// while keeping the real base URL, headers, timeouts and error mapping.
-Dio createDio({HttpClientAdapter? adapter, bool logging = kDebugMode}) {
+Dio createDio({
+  HttpClientAdapter? adapter,
+  bool logging = kDebugMode,
+  String? baseUrl,
+}) {
   final dio = Dio(
     BaseOptions(
-      baseUrl: ApiConfig.baseUrl,
+      baseUrl: AppEnvironment.current.apiBaseUrl,
       connectTimeout: ApiConfig.timeout,
       receiveTimeout: ApiConfig.timeout,
       contentType: Headers.jsonContentType,

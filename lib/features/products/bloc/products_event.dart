@@ -7,12 +7,13 @@ sealed class ProductsEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Loads categories and the first page.
+/// Loads categories, the first Products page and the curated Home feed.
 final class ProductsStarted extends ProductsEvent {
   const ProductsStarted();
 }
 
-/// Pull-to-refresh; [completer] finishes the RefreshIndicator spinner.
+/// Pull-to-refresh: reloads categories, the products list and Home feed.
+/// [completer] finishes the RefreshIndicator spinner / refresh button.
 final class ProductsRefreshed extends ProductsEvent {
   const ProductsRefreshed({this.completer});
 

@@ -3,6 +3,9 @@ part of 'auth_bloc.dart';
 sealed class AuthState extends Equatable {
   const AuthState();
 
+  /// Whether the signed-in account may use admin-only screens and actions.
+  bool get isAdmin => false;
+
   @override
   List<Object?> get props => [];
 }
@@ -19,6 +22,9 @@ final class Authenticated extends AuthState {
   const Authenticated(this.user);
 
   final AppUser user;
+
+  @override
+  bool get isAdmin => user.isAdmin;
 
   @override
   List<Object?> get props => [user];

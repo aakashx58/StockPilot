@@ -1,7 +1,7 @@
-import 'package:cloco/core/router/app_routes.dart';
-import 'package:cloco/data/models/app_user.dart';
-import 'package:cloco/features/auth/bloc/auth_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stockpilot/core/router/app_routes.dart';
+import 'package:stockpilot/data/models/app_user.dart';
+import 'package:stockpilot/features/auth/bloc/auth_bloc.dart';
 
 void main() {
   final user = AppUser(
@@ -11,6 +11,7 @@ void main() {
     passwordHash: 'h',
     salt: 's',
     createdAt: DateTime(2026),
+    role: UserRole.admin,
   );
 
   String? redirect(AuthState auth, String location) =>
@@ -53,9 +54,9 @@ void main() {
   });
 
   group('signed in', () {
-    test('splash and login go to the dashboard (spec 3.1.2)', () {
-      expect(redirect(Authenticated(user), '/splash'), '/products');
-      expect(redirect(Authenticated(user), '/login'), '/products');
+    test('splash and login go to Home (spec 3.1.2)', () {
+      expect(redirect(Authenticated(user), '/splash'), '/home');
+      expect(redirect(Authenticated(user), '/login'), '/home');
     });
 
     test('returns to the originally requested page', () {
@@ -68,15 +69,15 @@ void main() {
     test('ignores unsafe or looping return paths', () {
       expect(
         redirect(Authenticated(user), '/login?from=https%3A%2F%2Fevil.com'),
-        '/products',
+        '/home',
       );
       expect(
         redirect(Authenticated(user), '/login?from=%2F%2Fevil.com'),
-        '/products',
+        '/home',
       );
       expect(
         redirect(Authenticated(user), '/login?from=%2Flogin'),
-        '/products',
+        '/home',
       );
     });
 

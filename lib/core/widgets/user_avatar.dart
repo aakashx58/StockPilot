@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../data/models/app_user.dart';
+import '../theme/app_colors.dart';
 
 class UserAvatar extends StatelessWidget {
   const UserAvatar({super.key, required this.user, this.radius = 22});
@@ -9,25 +10,16 @@ class UserAvatar extends StatelessWidget {
   final AppUser user;
   final double radius;
 
-  static const _palette = [
-    Color(0xFF4F46E5),
-    Color(0xFF0891B2),
-    Color(0xFF059669),
-    Color(0xFFD97706),
-    Color(0xFFDB2777),
-    Color(0xFF7C3AED),
-    Color(0xFF2563EB),
-  ];
-
   @override
   Widget build(BuildContext context) {
     // Stable colour per user (String.hashCode is not stable across runs).
     final seed = user.email.codeUnits.fold<int>(0, (sum, c) => sum + c);
-    final color = _palette[seed % _palette.length];
+    final index = seed % AppColors.avatarPalette.length;
+    final color = AppColors.avatarPalette[index];
 
     return CircleAvatar(
       radius: radius.r,
-      backgroundColor: color.withValues(alpha: 0.16),
+      backgroundColor: AppColors.avatarSoftPalette[index],
       child: Text(
         user.initials,
         style: TextStyle(

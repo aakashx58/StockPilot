@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/app_layout.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../../data/models/app_user.dart';
@@ -43,7 +44,6 @@ class _UsersPageState extends State<UsersPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final padding = horizontalPaddingFor(MediaQuery.sizeOf(context).width);
     final currentUserId = context.select<AuthBloc, String?>(
       (bloc) => switch (bloc.state) {
         Authenticated(:final user) => user.id,
@@ -58,68 +58,85 @@ class _UsersPageState extends State<UsersPage> {
         }
         final users = _filter(state.users);
 
-        return Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(padding, 8.h, padding, 0),
-              child: TextField(
-                controller: _searchController,
-                onChanged: (value) => setState(() => _query = value),
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: 'Search by name or email',
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: _query.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: 'Clear',
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() => _query = '');
-                          },
-                        ),
+        return AppPageFrame(
+          child: Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppLayout.gutter,
+                  8.h,
+                  AppLayout.gutter,
+                  0,
                 ),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(padding + 4, 14.h, padding, 6.h),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  _query.isEmpty
-                      ? '${state.users.length} registered '
-                            '${state.users.length == 1 ? 'user' : 'users'}'
-                      : '${users.length} of ${state.users.length} users',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _query = value),
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: 'Search by name or email',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: _query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Clear',
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _query = '');
+                            },
+                          ),
                   ),
                 ),
               ),
-            ),
-            Expanded(
-              child: users.isEmpty
-                  ? EmptyState(
-                      icon: Icons.person_search_outlined,
-                      title: 'No users found',
-                      subtitle: _query.isEmpty
-                          ? 'Add a user to get started.'
-                          : 'Try a different name or email.',
-                    )
-                  : ListView.separated(
-                      padding: EdgeInsets.fromLTRB(padding, 4.h, padding, 96.h),
-                      itemCount: users.length,
-                      separatorBuilder: (_, _) => SizedBox(height: 10.h),
-                      itemBuilder: (context, index) {
-                        final user = users[index];
-                        return _UserTile(
-                          user: user,
-                          isCurrentUser: user.id == currentUserId,
-                        );
-                      },
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppLayout.gutter + 4,
+                  14.h,
+                  AppLayout.gutter,
+                  6.h,
+                ),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    _query.isEmpty
+                        ? '${state.users.length} registered '
+                              '${state.users.length == 1 ? 'user' : 'users'}'
+                        : '${users.length} of ${state.users.length} users',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
-            ),
-          ],
+                  ),
+                ),
+              ),
+              Expanded(
+                child: users.isEmpty
+                    ? EmptyState(
+                        icon: Icons.person_search_outlined,
+                        title: 'No users found',
+                        subtitle: _query.isEmpty
+                            ? 'Add a user to get started.'
+                            : 'Try a different name or email.',
+                      )
+                    : ListView.separated(
+                        padding: EdgeInsets.fromLTRB(
+                          AppLayout.gutter,
+                          4.h,
+                          AppLayout.gutter,
+                          96.h,
+                        ),
+                        itemCount: users.length,
+                        separatorBuilder: (_, _) => SizedBox(height: 10.h),
+                        itemBuilder: (context, index) {
+                          final user = users[index];
+                          return _UserTile(
+                            user: user,
+                            isCurrentUser: user.id == currentUserId,
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -153,6 +170,8 @@ class _UserTile extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
+            SizedBox(width: 8.w),
+            _RoleBadge(role: user.role),
             if (isCurrentUser) ...[
               SizedBox(width: 8.w),
               Container(
@@ -211,6 +230,35 @@ class _UserTile extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RoleBadge extends StatelessWidget {
+  const _RoleBadge({required this.role});
+
+  final UserRole role;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final admin = role.isAdmin;
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+      decoration: BoxDecoration(
+        color: admin
+            ? scheme.tertiaryContainer
+            : scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(8.r),
+      ),
+      child: Text(
+        role.label,
+        style: TextStyle(
+          fontSize: 11.sp,
+          fontWeight: FontWeight.w700,
+          color: admin ? scheme.onTertiaryContainer : scheme.onSurfaceVariant,
         ),
       ),
     );

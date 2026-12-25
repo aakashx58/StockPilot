@@ -2,22 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'core/config/app_environment.dart';
 import 'core/di/injection.dart';
+import 'core/notifications/notification_service.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_bloc.dart';
 import 'core/utils/responsive.dart';
+import 'data/repositories/onboarding_repository.dart';
 import 'features/auth/bloc/auth_bloc.dart';
 
-class ProductManagerApp extends StatefulWidget {
-  const ProductManagerApp({super.key});
+class StockPilotApp extends StatefulWidget {
+  const StockPilotApp({super.key});
 
   @override
-  State<ProductManagerApp> createState() => _ProductManagerAppState();
+  State<StockPilotApp> createState() => _StockPilotAppState();
 }
 
-class _ProductManagerAppState extends State<ProductManagerApp> {
+class _StockPilotAppState extends State<StockPilotApp> {
   final _authBloc = getIt<AuthBloc>();
-  late final _appRouter = AppRouter(_authBloc);
+  final _themeBloc = getIt<ThemeBloc>();
+  final _onboardingRepository = getIt<OnboardingRepository>();
+  final _notificationService = getIt<NotificationService>();
+  final _environment = getIt<AppEnvironment>();
+  late final _appRouter = AppRouter(_authBloc, _onboardingRepository);
 
   @override
   void dispose() {
@@ -38,16 +46,32 @@ class _ProductManagerAppState extends State<ProductManagerApp> {
       fontSizeResolver: FontSizeResolvers.radius,
       // The theme uses `.sp`/`.r`, so it must be built inside the builder,
       // after ScreenUtil has been configured.
-      builder: (context, _) => BlocProvider.value(
-        // AuthBloc is a DI singleton (the router needs it too), so it is
-        // exposed with `.value`: get_it owns its lifecycle, not this widget.
-        value: _authBloc,
-        child: MaterialApp.router(
-          title: 'Product Manager',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.light(),
-          darkTheme: AppTheme.dark(),
-          routerConfig: _appRouter.router,
+      builder: (context, _) => MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<OnboardingRepository>.value(
+            value: _onboardingRepository,
+          ),
+          RepositoryProvider<NotificationService>.value(
+            value: _notificationService,
+          ),
+        ],
+        child: MultiBlocProvider(
+          providers: [
+            // DI singletons; the router holds _authBloc too. `.value` keeps
+            // lifecycle ownership with get_it.
+            BlocProvider<AuthBloc>.value(value: _authBloc),
+            BlocProvider<ThemeBloc>.value(value: _themeBloc),
+          ],
+          child: BlocBuilder<ThemeBloc, ThemeState>(
+            builder: (context, themeState) => MaterialApp.router(
+              title: _environment.appTitle,
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.light(),
+              darkTheme: AppTheme.dark(),
+              themeMode: themeState.materialMode,
+              routerConfig: _appRouter.router,
+            ),
+          ),
         ),
       ),
     );

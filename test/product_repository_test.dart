@@ -1,8 +1,8 @@
-import 'package:cloco/core/errors/app_exception.dart';
-import 'package:cloco/core/network/dio_client.dart';
-import 'package:cloco/data/models/product.dart';
-import 'package:cloco/data/repositories/product_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stockpilot/core/errors/app_exception.dart';
+import 'package:stockpilot/core/network/dio_client.dart';
+import 'package:stockpilot/data/models/product.dart';
+import 'package:stockpilot/data/repositories/product_repository.dart';
 
 import 'helpers/fake_api_adapter.dart';
 

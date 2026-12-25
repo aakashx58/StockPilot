@@ -8,6 +8,8 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_dialogs.dart';
 import '../../../core/widgets/loading_button.dart';
 import '../../../core/widgets/password_field.dart';
+import '../../../core/widgets/role_selector.dart';
+import '../../../data/models/app_user.dart';
 import '../bloc/auth_bloc.dart';
 import 'widgets/auth_scaffold.dart';
 
@@ -24,6 +26,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
+  UserRole _role = UserRole.user;
 
   @override
   void dispose() {
@@ -42,6 +45,7 @@ class _RegisterPageState extends State<RegisterPage> {
         name: _nameController.text,
         email: _emailController.text,
         password: _passwordController.text,
+        role: _role,
       ),
     );
   }
@@ -64,7 +68,7 @@ class _RegisterPageState extends State<RegisterPage> {
       child: AuthScaffold(
         showBack: true,
         title: 'Create account',
-        subtitle: 'Register a new admin. You will sign in right after.',
+        subtitle: 'Register a new account. You will sign in right after.',
         form: Form(
           key: _formKey,
           child: AutofillGroup(
@@ -93,6 +97,14 @@ class _RegisterPageState extends State<RegisterPage> {
                     labelText: 'Email',
                     prefixIcon: Icon(Icons.alternate_email_rounded),
                   ),
+                ),
+                SizedBox(height: 16.h),
+                RoleSelector(
+                  value: _role,
+                  onChanged: (role) => setState(() => _role = role),
+                  helperText: _role == UserRole.admin
+                      ? 'Admins manage products and users.'
+                      : 'Users can browse products read-only.',
                 ),
                 SizedBox(height: 16.h),
                 PasswordField(

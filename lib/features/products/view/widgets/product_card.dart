@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/product_image.dart';
 import '../../../../core/widgets/status_badge.dart';
@@ -11,21 +12,101 @@ class ProductCard extends StatelessWidget {
     super.key,
     required this.product,
     required this.onTap,
-    required this.onEdit,
-    required this.onDelete,
+    this.onEdit,
+    this.onDelete,
+    this.onAddToCart,
     this.isDeleting = false,
   });
 
   final Product product;
   final VoidCallback onTap;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
+
+  /// Null for read-only (non-admin) accounts — the actions menu is hidden.
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+
+  /// Adds the product to the signed-in user's cart.
+  final VoidCallback? onAddToCart;
   final bool isDeleting;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final colors = AppColors.of(context);
+    final outOfStock = product.stock <= 0;
+
+    Widget? trailing;
+    if (isDeleting) {
+      trailing = Padding(
+        padding: EdgeInsets.all(14.r),
+        child: SizedBox.square(
+          dimension: 20.r,
+          child: const CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    } else if (onAddToCart != null || onEdit != null || onDelete != null) {
+      trailing = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (onAddToCart != null)
+            IconButton(
+              tooltip: outOfStock
+                  ? 'Out of stock'
+                  : 'Add ${product.title} to cart',
+              onPressed: outOfStock ? null : onAddToCart,
+              icon: Icon(Icons.add_shopping_cart_rounded, size: 17.r),
+              style: IconButton.styleFrom(
+                backgroundColor: scheme.primaryContainer,
+                foregroundColor: scheme.onPrimaryContainer,
+                disabledBackgroundColor: colors.surfaceMuted,
+                disabledForegroundColor: colors.textDisabled,
+                minimumSize: Size(32.w, 32.h),
+                maximumSize: Size(32.w, 32.h),
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
+          if (onEdit != null || onDelete != null)
+            PopupMenuButton<_ProductAction>(
+              tooltip: 'Actions',
+              padding: EdgeInsets.zero,
+              iconSize: 22.r,
+              onSelected: (action) => switch (action) {
+                _ProductAction.edit => onEdit?.call(),
+                _ProductAction.delete => onDelete?.call(),
+              },
+              itemBuilder: (_) => [
+                if (onEdit != null)
+                  const PopupMenuItem(
+                    value: _ProductAction.edit,
+                    child: ListTile(
+                      leading: Icon(Icons.edit_outlined),
+                      title: Text('Edit'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                if (onDelete != null)
+                  PopupMenuItem(
+                    value: _ProductAction.delete,
+                    child: ListTile(
+                      leading: Icon(
+                        Icons.delete_outline_rounded,
+                        color: scheme.error,
+                      ),
+                      title: Text(
+                        'Delete',
+                        style: TextStyle(color: scheme.error),
+                      ),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      );
+    }
 
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 200),
@@ -114,7 +195,7 @@ class ProductCard extends StatelessWidget {
                             Icon(
                               Icons.star_rounded,
                               size: 16.r,
-                              color: const Color(0xFFF59E0B),
+                              color: colors.rating,
                             ),
                             SizedBox(width: 2.w),
                             Text(
@@ -145,46 +226,7 @@ class ProductCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (isDeleting)
-                    Padding(
-                      padding: EdgeInsets.all(14.r),
-                      child: SizedBox.square(
-                        dimension: 20.r,
-                        child: const CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    )
-                  else
-                    PopupMenuButton<_ProductAction>(
-                      tooltip: 'Actions',
-                      onSelected: (action) => switch (action) {
-                        _ProductAction.edit => onEdit(),
-                        _ProductAction.delete => onDelete(),
-                      },
-                      itemBuilder: (_) => [
-                        const PopupMenuItem(
-                          value: _ProductAction.edit,
-                          child: ListTile(
-                            leading: Icon(Icons.edit_outlined),
-                            title: Text('Edit'),
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ),
-                        PopupMenuItem(
-                          value: _ProductAction.delete,
-                          child: ListTile(
-                            leading: Icon(
-                              Icons.delete_outline_rounded,
-                              color: scheme.error,
-                            ),
-                            title: Text(
-                              'Delete',
-                              style: TextStyle(color: scheme.error),
-                            ),
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ),
-                      ],
-                    ),
+                  if (trailing != null) trailing,
                 ],
               ),
             ),

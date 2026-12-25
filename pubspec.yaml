@@ -1,5 +1,5 @@
-name: cloco
-description: "A new Flutter project."
+name: stockpilot
+description: "StockPilot — catalogue, cart and role management app."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -43,6 +43,7 @@ dependencies:
   go_router: ^18.0.1
   dio: ^5.11.1
   flutter_screenutil: ^5.9.3
+  flutter_local_notifications: ^23.2.0
 
 dev_dependencies:
   flutter_test:
@@ -56,6 +57,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   bloc_test: ^10.0.0
   mocktail: ^1.0.5
+  flutter_native_splash: ^2.4.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -67,6 +69,27 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/images/
+
+# Native splash generated with:
+#   dart run flutter_native_splash:create
+# Light/dark backgrounds match AppColors.light.background / dark.background.
+flutter_native_splash:
+  color: "#F4F7FD"
+  image: assets/images/splash_logo.png
+  color_dark: "#050D20"
+  image_dark: assets/images/splash_logo.png
+  android: true
+  ios: true
+  web: true
+  android_12:
+    color: "#F4F7FD"
+    image: assets/images/splash_logo.png
+    color_dark: "#050D20"
+    image_dark: assets/images/splash_logo.png
+    icon_background_color: "#FFFFFF"
+    icon_background_color_dark: "#FFFFFF"
 
   # To add assets to your application, add an assets section, like this:
   # assets:

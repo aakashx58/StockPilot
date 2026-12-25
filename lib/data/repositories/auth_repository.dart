@@ -21,7 +21,8 @@ class AuthRepository {
     required String name,
     required String email,
     required String password,
-  }) => _users.create(name: name, email: email, password: password);
+    UserRole role = UserRole.user,
+  }) => _users.create(name: name, email: email, password: password, role: role);
 
   Future<AppUser> login({
     required String email,

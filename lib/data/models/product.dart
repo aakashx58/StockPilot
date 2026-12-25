@@ -32,6 +32,7 @@ class Product extends Equatable {
     images:
         (json['images'] as List<dynamic>?)?.whereType<String>().toList() ??
         const [],
+    isLocal: json['isLocal'] as bool? ?? false,
   );
 
   final int id;
@@ -62,6 +63,23 @@ class Product extends Equatable {
     if (images.isNotEmpty) return images;
     return thumbnail.isEmpty ? const [] : [thumbnail];
   }
+
+  /// Full local snapshot used by the cart/order storage. Unlike [toApiJson]
+  /// it keeps `id`, `rating`, `images` and `isLocal`.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'description': description,
+    'price': price,
+    'discountPercentage': discountPercentage,
+    'rating': rating,
+    'stock': stock,
+    'brand': brand,
+    'category': category,
+    'thumbnail': thumbnail,
+    'images': images,
+    'isLocal': isLocal,
+  };
 
   /// Body for POST /products/add and PUT /products/{id}.
   Map<String, dynamic> toApiJson() => {

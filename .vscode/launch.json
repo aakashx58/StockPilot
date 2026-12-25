@@ -1,0 +1,71 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "StockPilot Dev (Android)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--flavor",
+        "development",
+        "--dart-define=APP_ENV=development"
+      ]
+    },
+    {
+      "name": "StockPilot Test / QA (Android)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--flavor",
+        "qa",
+        "--dart-define=APP_ENV=test"
+      ]
+    },
+    {
+      "name": "StockPilot Production (Android)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--flavor",
+        "production",
+        "--dart-define=APP_ENV=production"
+      ]
+    },
+    {
+      "name": "StockPilot Dev (Web / Desktop)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--dart-define=APP_ENV=development"
+      ]
+    },
+    {
+      "name": "StockPilot Test / QA (Web / Desktop)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--dart-define=APP_ENV=test"
+      ]
+    },
+    {
+      "name": "StockPilot Production (Web / Desktop)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--dart-define=APP_ENV=production"
+      ]
+    }
+  ]
+}

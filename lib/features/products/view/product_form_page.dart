@@ -8,6 +8,7 @@ import '../../../core/ui_message.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_dialogs.dart';
+import '../../../core/widgets/app_layout.dart';
 import '../../../core/widgets/loading_button.dart';
 import '../../../core/widgets/product_image.dart';
 import '../../../data/models/product.dart';
@@ -123,10 +124,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final padding = horizontalPaddingFor(
-      MediaQuery.sizeOf(context).width,
-      maxContentWidth: 640,
-    );
+    final padding = AppLayout.gutter;
     final decimal = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))];
 
     return BlocListener<ProductFormBloc, ProductFormState>(
@@ -144,13 +142,15 @@ class _ProductFormPageState extends State<ProductFormPage> {
             break;
         }
       },
-      child: Scaffold(
+      child: AppScaffold(
         appBar: AppBar(title: Text(_isEdit ? 'Edit product' : 'Add product')),
-        body: Form(
-          key: _formKey,
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(padding, 8.h, padding, 24.h),
-            children: [
+        body: AppPageFrame(
+          maxWidth: 640,
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(padding, 8.h, padding, 24.h),
+              children: [
               _ThumbnailPreview(controller: _thumbnailController),
               const _SectionLabel('Basic info'),
               TextFormField(
@@ -278,7 +278,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
                   alignLabelWithHint: true,
                 ),
               ),
-            ],
+              ],
+            ),
           ),
         ),
         bottomNavigationBar: SafeArea(

@@ -1,6 +1,22 @@
 import 'package:equatable/equatable.dart';
 
-/// A locally registered admin user, persisted in shared_preferences.
+/// Access level of an account.
+///
+/// Accounts saved before RBAC existed have no stored role and were all
+/// admins, so [AppUser.fromJson] treats a missing role as [admin].
+enum UserRole {
+  admin,
+  user;
+
+  bool get isAdmin => this == UserRole.admin;
+
+  String get label => switch (this) {
+    UserRole.admin => 'Admin',
+    UserRole.user => 'User',
+  };
+}
+
+/// A locally registered account, persisted in shared_preferences.
 class AppUser extends Equatable {
   const AppUser({
     required this.id,
@@ -9,6 +25,7 @@ class AppUser extends Equatable {
     required this.passwordHash,
     required this.salt,
     required this.createdAt,
+    required this.role,
   });
 
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
@@ -18,6 +35,12 @@ class AppUser extends Equatable {
     passwordHash: json['passwordHash'] as String,
     salt: json['salt'] as String,
     createdAt: DateTime.parse(json['createdAt'] as String),
+    role: switch (json['role']) {
+      'admin' => UserRole.admin,
+      'user' => UserRole.user,
+      // Records saved before RBAC existed were all admin accounts.
+      _ => UserRole.admin,
+    },
   );
 
   final String id;
@@ -26,6 +49,9 @@ class AppUser extends Equatable {
   final String passwordHash;
   final String salt;
   final DateTime createdAt;
+  final UserRole role;
+
+  bool get isAdmin => role.isAdmin;
 
   String get initials {
     final parts = name
@@ -45,6 +71,7 @@ class AppUser extends Equatable {
     'passwordHash': passwordHash,
     'salt': salt,
     'createdAt': createdAt.toIso8601String(),
+    'role': role.name,
   };
 
   AppUser copyWith({
@@ -52,6 +79,7 @@ class AppUser extends Equatable {
     String? email,
     String? passwordHash,
     String? salt,
+    UserRole? role,
   }) => AppUser(
     id: id,
     name: name ?? this.name,
@@ -59,8 +87,17 @@ class AppUser extends Equatable {
     passwordHash: passwordHash ?? this.passwordHash,
     salt: salt ?? this.salt,
     createdAt: createdAt,
+    role: role ?? this.role,
   );
 
   @override
-  List<Object?> get props => [id, name, email, passwordHash, salt, createdAt];
+  List<Object?> get props => [
+    id,
+    name,
+    email,
+    passwordHash,
+    salt,
+    createdAt,
+    role,
+  ];
 }

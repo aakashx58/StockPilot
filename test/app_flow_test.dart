@@ -1,10 +1,10 @@
-import 'package:cloco/app.dart';
-import 'package:cloco/core/di/injection.dart';
-import 'package:cloco/data/repositories/auth_repository.dart';
-import 'package:cloco/data/repositories/user_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:stockpilot/app.dart';
+import 'package:stockpilot/core/di/injection.dart';
+import 'package:stockpilot/data/repositories/auth_repository.dart';
+import 'package:stockpilot/data/repositories/user_repository.dart';
 
 import 'helpers/fake_api_adapter.dart';
 
@@ -12,7 +12,9 @@ import 'helpers/fake_api_adapter.dart';
 /// blocs, Dio configuration and screens — only the HTTP transport is faked.
 void main() {
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
+    // Existing flow tests focus on auth/product flows, so skip first-run
+    // onboarding by marking it completed.
+    SharedPreferences.setMockInitialValues({'onboarding_completed': true});
     await getIt.reset();
     await configureDependencies(httpAdapter: fakeDummyJson());
   });
@@ -36,7 +38,7 @@ void main() {
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const ProductManagerApp());
+    await tester.pumpWidget(const StockPilotApp());
     await tester.pumpAndSettle();
 
     // No session → auth guard lands on login (spec 3.1.1).
@@ -46,9 +48,16 @@ void main() {
     await tester.tap(find.text('Create one'));
     await tester.pumpAndSettle();
     expect(find.text('Create account'), findsWidgets);
+    expect(find.text('User'), findsOneWidget);
+    expect(find.text('Admin'), findsOneWidget);
 
     await enter(tester, 'Full name', 'Jane Admin');
     await enter(tester, 'Email', 'jane@test.com');
+    // Give Jane the admin role so she can manage products and users.
+    await tester.ensureVisible(find.text('Admin'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Admin'));
+    await tester.pumpAndSettle();
     await enter(tester, 'Password', 'secret1');
     await enter(tester, 'Confirm password', 'secret1');
     await tapButton(tester, 'Create account');
@@ -63,16 +72,15 @@ void main() {
     await tapButton(tester, 'Sign in');
     expect(find.text('Invalid email or password'), findsOneWidget);
 
-    // Correct login → dashboard with products from the API.
+    // Correct login → Home with curated products from the API.
     await enter(tester, 'Password', 'secret1');
     await tapButton(tester, 'Sign in');
     expect(find.text('Welcome back, Jane'), findsOneWidget);
-    expect(find.text('Phone X'), findsOneWidget);
-    expect(find.text('Laptop Pro'), findsOneWidget);
-    expect(find.text('2 products'), findsOneWidget);
+    expect(find.text('Phone X'), findsWidgets);
+    expect(find.text('Laptop Pro'), findsWidgets);
 
     // Product detail via /products/:id.
-    await tester.tap(find.text('Phone X'));
+    await tester.tap(find.text('Phone X').first);
     await tester.pumpAndSettle();
     expect(find.text('Phone X description'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Edit'), findsOneWidget);
@@ -106,11 +114,11 @@ void main() {
       password: 'secret1',
     );
 
-    await tester.pumpWidget(const ProductManagerApp());
+    await tester.pumpWidget(const StockPilotApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome back'), findsNothing);
     expect(find.text('Welcome back, Sam'), findsOneWidget);
-    expect(find.text('Phone X'), findsOneWidget);
+    expect(find.text('Phone X'), findsWidgets);
   });
 }

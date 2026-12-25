@@ -1,41 +1,47 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'app_colors.dart';
+
 class AppTheme {
   const AppTheme._();
 
-  static const seedColor = Color(0xFF4F46E5); // indigo
+  static ThemeData light() => _build(AppColors.light);
 
-  static ThemeData light() => _build(Brightness.light);
+  static ThemeData dark() => _build(AppColors.dark);
 
-  static ThemeData dark() => _build(Brightness.dark);
-
-  static ThemeData _build(Brightness brightness) {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: seedColor,
-      brightness: brightness,
-    );
-    final isLight = brightness == Brightness.light;
-    final background = isLight ? const Color(0xFFF5F6FB) : scheme.surface;
+  static ThemeData _build(AppColors colors) {
+    final scheme = colors.brightness == Brightness.light
+        ? AppColors.lightScheme
+        : AppColors.darkScheme;
     final radius = BorderRadius.circular(14.r);
 
     // Font sizes live in the typography *geometry* (ThemeData.textTheme only
     // carries colours until it is merged with it), so scale the Material 3
     // geometry via flutter_screenutil and let ThemeData merge the colours in.
-    // `1.sp` is the clamped text factor configured in ScreenUtilInit.
-    final scaledText = Typography.material2021().englishLike.apply(
-      fontSizeFactor: 1.sp,
-    );
+    // The geometry styles use `inherit: false`, which would make ThemeData
+    // keep them verbatim and drop the colour layer (rendering text in the
+    // engine's default white), so they are converted to inheriting styles.
+    final scaledText = _scaledTextTheme(_textScaleFactor());
 
     return ThemeData(
-      textTheme: scaledText,
-      primaryTextTheme: scaledText,
       useMaterial3: true,
+      brightness: colors.brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: background,
+      extensions: [colors],
+      scaffoldBackgroundColor: colors.background,
+      textTheme: scaledText.apply(
+        bodyColor: colors.textPrimary,
+        displayColor: colors.textPrimary,
+      ),
+      primaryTextTheme: scaledText.apply(
+        bodyColor: colors.onBrand,
+        displayColor: colors.onBrand,
+      ),
       appBarTheme: AppBarTheme(
-        backgroundColor: background,
-        surfaceTintColor: Colors.transparent,
+        backgroundColor: colors.background,
+        foregroundColor: colors.textPrimary,
+        surfaceTintColor: AppColors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0.5,
         centerTitle: false,
@@ -43,15 +49,15 @@ class AppTheme {
       cardTheme: CardThemeData(
         elevation: 0,
         margin: EdgeInsets.zero,
-        color: scheme.surfaceContainerLowest,
+        color: colors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18.r),
-          side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+          side: BorderSide(color: colors.borderSubtle),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        fillColor: colors.surfaceMutedSubtle,
         contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         border: OutlineInputBorder(
           borderRadius: radius,
@@ -63,15 +69,15 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: radius,
-          borderSide: BorderSide(color: scheme.primary, width: 1.6),
+          borderSide: BorderSide(color: colors.borderFocused, width: 1.6),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: radius,
-          borderSide: BorderSide(color: scheme.error),
+          borderSide: BorderSide(color: colors.danger),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: radius,
-          borderSide: BorderSide(color: scheme.error, width: 1.6),
+          borderSide: BorderSide(color: colors.danger, width: 1.6),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -95,7 +101,7 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
-        side: BorderSide(color: scheme.outlineVariant),
+        side: BorderSide(color: colors.border),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
@@ -108,6 +114,49 @@ class AppTheme {
           borderRadius: BorderRadius.circular(22.r),
         ),
       ),
+    );
+  }
+
+  /// The clamped text scale configured in ScreenUtilInit (`1.sp`).
+  ///
+  /// Before the first layout screenutil may still report a zero screen size,
+  /// which makes `1.sp` evaluate to 0 and collapses every font size to 0
+  /// (tripping Flutter's `fontSize > 0` assertions). Fall back to 1 until the
+  /// scale is usable.
+  static double _textScaleFactor() {
+    try {
+      final scale = 1.sp;
+      if (scale.isFinite && scale > 0) return scale;
+    } catch (_) {
+      // ScreenUtil has not been configured yet.
+    }
+    return 1;
+  }
+
+  /// Material 3 text geometry scaled by [factor] and marked as inheriting so
+  /// ThemeData merges its colour layer into it instead of being replaced.
+  static TextTheme _scaledTextTheme(double factor) {
+    final geometry = Typography.material2021().englishLike.apply(
+      fontSizeFactor: factor,
+    );
+    TextStyle? inheriting(TextStyle? style) => style?.copyWith(inherit: true);
+
+    return TextTheme(
+      displayLarge: inheriting(geometry.displayLarge),
+      displayMedium: inheriting(geometry.displayMedium),
+      displaySmall: inheriting(geometry.displaySmall),
+      headlineLarge: inheriting(geometry.headlineLarge),
+      headlineMedium: inheriting(geometry.headlineMedium),
+      headlineSmall: inheriting(geometry.headlineSmall),
+      titleLarge: inheriting(geometry.titleLarge),
+      titleMedium: inheriting(geometry.titleMedium),
+      titleSmall: inheriting(geometry.titleSmall),
+      bodyLarge: inheriting(geometry.bodyLarge),
+      bodyMedium: inheriting(geometry.bodyMedium),
+      bodySmall: inheriting(geometry.bodySmall),
+      labelLarge: inheriting(geometry.labelLarge),
+      labelMedium: inheriting(geometry.labelMedium),
+      labelSmall: inheriting(geometry.labelSmall),
     );
   }
 }

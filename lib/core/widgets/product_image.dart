@@ -37,7 +37,7 @@ class ProductImage extends StatelessWidget {
       height: height,
       color: scheme.surfaceContainerHighest,
       alignment: Alignment.center,
-      child: Icon(icon, color: scheme.onSurfaceVariant.withValues(alpha: 0.6)),
+      child: Icon(icon, color: scheme.onSurfaceVariant),
     );
   }
 }

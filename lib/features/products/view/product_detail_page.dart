@@ -7,12 +7,16 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_dialogs.dart';
+import '../../../core/widgets/app_layout.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/product_image.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../data/models/product.dart';
+import '../../auth/bloc/auth_bloc.dart';
+import '../../cart/bloc/cart_bloc.dart';
 import '../bloc/product_detail_bloc.dart';
 import '../bloc/products_bloc.dart';
 import 'product_actions.dart';
@@ -45,6 +49,10 @@ class ProductDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final canManage = context.select<AuthBloc, bool>(
+      (bloc) => bloc.state.isAdmin,
+    );
+
     return MultiBlocListener(
       listeners: [
         BlocListener<ProductDetailBloc, ProductDetailState>(
@@ -68,8 +76,10 @@ class ProductDetailPage extends StatelessWidget {
       ],
       child: BlocBuilder<ProductDetailBloc, ProductDetailState>(
         builder: (context, state) {
-          if (state.product != null) return _buildPage(context, state);
-          return Scaffold(
+          if (state.product != null) {
+            return _buildPage(context, state, canManage);
+          }
+          return AppScaffold(
             appBar: AppBar(),
             body: state.loadError == null
                 ? const Center(child: CircularProgressIndicator())
@@ -91,15 +101,19 @@ class ProductDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _buildPage(BuildContext context, ProductDetailState state) {
+  Widget _buildPage(
+    BuildContext context,
+    ProductDetailState state,
+    bool canManage,
+  ) {
     final product = state.product!;
     final screen = MediaQuery.sizeOf(context);
     final width = screen.width;
     // Never let the image take over short (landscape) screens.
     final headerHeight = min((width > 700 ? 420 : 320).h, screen.height * 0.45);
-    final padding = horizontalPaddingFor(width);
+    final padding = AppLayout.gutter;
 
-    return Scaffold(
+    return AppScaffold(
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
@@ -120,45 +134,142 @@ class ProductDetailPage extends StatelessWidget {
               background: _ImageGallery(product: product),
             ),
           ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(padding, 20.h, padding, 24.h),
-            sliver: SliverToBoxAdapter(
-              child: _DetailBody(
-                product: product,
-                isUpdatingStock: state.isUpdatingStock,
-                onAdjustStock: () => _adjustStock(context, product),
+          SliverToBoxAdapter(
+            child: AppPageFrame(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(padding, 20.h, padding, 24.h),
+                child: _DetailBody(
+                  product: product,
+                  isUpdatingStock: state.isUpdatingStock,
+                  canManage: canManage,
+                  onAdjustStock: () => _adjustStock(context, product),
+                ),
               ),
             ),
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(padding, 8.h, padding, 12.h),
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Theme.of(context).colorScheme.error,
-                  ),
-                  onPressed: () => _delete(context, product),
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  label: const Text('Delete'),
+      bottomNavigationBar: !canManage
+          ? _AddToCartBar(product: product)
+          : SafeArea(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(padding, 8.h, padding, 12.h),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Theme.of(context).colorScheme.error,
+                        ),
+                        onPressed: () => _delete(context, product),
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        label: const Text('Delete'),
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () => _edit(context, product),
+                        icon: const Icon(Icons.edit_outlined),
+                        label: const Text('Edit'),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => _edit(context, product),
-                  icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Edit'),
-                ),
-              ),
-            ],
+            ),
+    );
+  }
+}
+
+/// Bottom purchase bar for shopper accounts (admins keep Edit/Delete here).
+class _AddToCartBar extends StatelessWidget {
+  const _AddToCartBar({required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final colors = AppColors.of(context);
+
+    return BlocBuilder<CartBloc, CartState>(
+      builder: (context, state) {
+        final inCart = state.itemFor(product.id)?.quantity ?? 0;
+        final outOfStock = product.stock <= 0;
+        final maxed = !outOfStock && inCart >= product.stock;
+        final String label;
+        if (outOfStock) {
+          label = 'Out of stock';
+        } else if (maxed) {
+          label = 'Max stock in cart · $inCart';
+        } else {
+          label = 'Add to cart · ${Formatters.price(product.price)}';
+        }
+
+        return Container(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            border: Border(top: BorderSide(color: colors.border)),
           ),
-        ),
-      ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppLayout.gutter,
+                8.h,
+                AppLayout.gutter,
+                12.h,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (inCart > 0 && !outOfStock) ...[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.shopping_cart_rounded,
+                          size: 14.r,
+                          color: scheme.primary,
+                        ),
+                        SizedBox(width: 5.w),
+                        Text(
+                          '$inCart in your cart',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 6.h),
+                  ],
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48.h,
+                    child: FilledButton.icon(
+                      onPressed: outOfStock || maxed || state.isCheckingOut
+                          ? null
+                          : () => context.read<CartBloc>().add(
+                              CartItemAdded(product),
+                            ),
+                      icon: Icon(
+                        outOfStock
+                            ? Icons.remove_shopping_cart_outlined
+                            : Icons.add_shopping_cart_rounded,
+                        size: 19.r,
+                      ),
+                      label: Text(label),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -167,17 +278,20 @@ class _DetailBody extends StatelessWidget {
   const _DetailBody({
     required this.product,
     required this.isUpdatingStock,
+    required this.canManage,
     required this.onAdjustStock,
   });
 
   final Product product;
   final bool isUpdatingStock;
+  final bool canManage;
   final VoidCallback onAdjustStock;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final colors = AppColors.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,7 +367,7 @@ class _DetailBody extends StatelessWidget {
                     ? Icons.star_half_rounded
                     : Icons.star_outline_rounded,
                 size: 20.r,
-                color: const Color(0xFFF59E0B),
+                color: colors.rating,
               );
             }),
             SizedBox(width: 6.w),
@@ -287,7 +401,9 @@ class _DetailBody extends StatelessWidget {
                 child: StatusBadge.stock(product.stock),
               ),
             ),
-            trailing: isUpdatingStock
+            trailing: !canManage
+                ? null
+                : isUpdatingStock
                 ? Padding(
                     padding: EdgeInsets.all(12.r),
                     child: SizedBox.square(

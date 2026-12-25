@@ -65,7 +65,7 @@ class _LoginPageState extends State<LoginPage> {
       },
       child: AuthScaffold(
         title: 'Welcome back',
-        subtitle: 'Sign in to manage users and products.',
+        subtitle: 'Sign in to browse products or manage the catalogue.',
         form: Form(
           key: _formKey,
           child: AutofillGroup(

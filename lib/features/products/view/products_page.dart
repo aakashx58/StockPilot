@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/app_layout.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../auth/bloc/auth_bloc.dart';
+import '../../cart/bloc/cart_bloc.dart';
 import '../bloc/products_bloc.dart';
 import 'product_actions.dart';
 import 'widgets/product_card.dart';
@@ -22,11 +24,23 @@ class _ProductsPageState extends State<ProductsPage> {
   final _searchController = TextEditingController();
   final _scrollController = ScrollController();
   Timer? _debounce;
+  bool _syncedInitialQuery = false;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_maybeLoadMore);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_syncedInitialQuery) return;
+    _syncedInitialQuery = true;
+    // Home (or a deep link/state restored before this branch mounted) may
+    // already have set a query; reflect it in the search field on first build.
+    final query = context.read<ProductsBloc>().state.query;
+    if (query.isNotEmpty) _syncQuery(query);
   }
 
   @override
@@ -85,52 +99,76 @@ class _ProductsPageState extends State<ProductsPage> {
     return completer.future;
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final padding = horizontalPaddingFor(MediaQuery.sizeOf(context).width);
-
-    return BlocConsumer<ProductsBloc, ProductsState>(
-      listenWhen: (previous, current) => previous.products != current.products,
-      listener: (_, _) =>
-          WidgetsBinding.instance.addPostFrameCallback((_) => _maybeLoadMore()),
-      builder: (context, state) {
-        return Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(padding, 8.h, padding, 0),
-              child: TextField(
-                controller: _searchController,
-                onChanged: _onSearchChanged,
-                onSubmitted: _submitSearch,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: 'Search products, e.g. "laptop"',
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: _searchController.text.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: 'Clear search',
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: _clearSearch,
-                        ),
-                ),
-              ),
-            ),
-            if (state.categories.isNotEmpty)
-              _CategoryChips(
-                state: state,
-                padding: padding,
-                onSelected: _selectCategory,
-              ),
-            _ResultSummary(state: state, padding: padding),
-            Expanded(child: _buildBody(context, state, padding)),
-          ],
-        );
-      },
+  /// Keeps search text in sync when Home (or another screen) dispatches a
+  /// query change before switching to this tab.
+  void _syncQuery(String query) {
+    if (_searchController.text == query) return;
+    _searchController.value = TextEditingValue(
+      text: query,
+      selection: TextSelection.collapsed(offset: query.length),
     );
   }
 
-  Widget _buildBody(BuildContext context, ProductsState state, double padding) {
+  @override
+  Widget build(BuildContext context) {
+    final padding = AppLayout.gutter;
+    final isAdmin = context.select<AuthBloc, bool>(
+      (bloc) => bloc.state.isAdmin,
+    );
+
+    return AppPageFrame(
+      child: BlocConsumer<ProductsBloc, ProductsState>(
+        listenWhen: (previous, current) =>
+            previous.query != current.query ||
+            previous.products != current.products,
+        listener: (context, state) {
+          _syncQuery(state.query);
+          WidgetsBinding.instance.addPostFrameCallback((_) => _maybeLoadMore());
+        },
+        builder: (context, state) {
+          return Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(padding, 8.h, padding, 0),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: _onSearchChanged,
+                  onSubmitted: _submitSearch,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: 'Search products, e.g. "laptop"',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: _searchController.text.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Clear search',
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: _clearSearch,
+                          ),
+                  ),
+                ),
+              ),
+              if (state.categories.isNotEmpty)
+                _CategoryChips(
+                  state: state,
+                  padding: padding,
+                  onSelected: _selectCategory,
+                ),
+              _ResultSummary(state: state, padding: padding),
+              Expanded(child: _buildBody(context, state, padding, isAdmin)),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext context,
+    ProductsState state,
+    double padding,
+    bool isAdmin,
+  ) {
     switch (state.status) {
       case ProductsStatus.initial:
       case ProductsStatus.loading:
@@ -195,8 +233,16 @@ class _ProductsPageState extends State<ProductsPage> {
                 product: product,
                 isDeleting: state.deletingIds.contains(product.id),
                 onTap: () => openProductDetail(context, product),
-                onEdit: () => openProductForm(context, product: product),
-                onDelete: () => confirmDeleteProduct(context, product),
+                // Only shopper accounts can add to cart.
+                onAddToCart: isAdmin
+                    ? null
+                    : () => context.read<CartBloc>().add(CartItemAdded(product)),
+                onEdit: isAdmin
+                    ? () => openProductForm(context, product: product)
+                    : null,
+                onDelete: isAdmin
+                    ? () => confirmDeleteProduct(context, product)
+                    : null,
               );
             },
           ),
