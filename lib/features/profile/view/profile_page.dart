@@ -1,18 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_bloc.dart';
-import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_dialogs.dart';
 import '../../../core/widgets/app_layout.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../../data/models/app_user.dart';
 import '../../auth/bloc/auth_bloc.dart';
-import '../../cart/bloc/cart_bloc.dart';
 
 typedef _LegalSection = ({String heading, String body});
 
@@ -144,17 +140,6 @@ class ProfilePage extends StatelessWidget {
         children: [
           _ProfileHeader(user: user),
           SizedBox(height: 22.h),
-          if (!user.isAdmin) ...[
-            const AppSectionHeader(
-              title: 'Shopping',
-              subtitle: 'Your cart, checkout and saved receipts',
-            ),
-            SizedBox(height: 10.h),
-            _CartShortcutCard(
-              onTap: () => context.push(AppRoutes.cart),
-            ),
-            SizedBox(height: 22.h),
-          ],
           const AppSectionHeader(
             title: 'Appearance',
             subtitle: 'Personalise how StockPilot looks',
@@ -425,109 +410,6 @@ class _ProfileHeader extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _CartShortcutCard extends StatelessWidget {
-  const _CartShortcutCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final colors = AppColors.of(context);
-
-    return BlocBuilder<CartBloc, CartState>(
-      builder: (context, state) {
-        final count = state.itemCount;
-        final orderCount = state.orders.length;
-        final String subtitle;
-        if (count > 0) {
-          subtitle =
-              '$count ${count == 1 ? 'item' : 'items'} · '
-              '${Formatters.price(state.subtotal)}';
-        } else if (orderCount > 0) {
-          subtitle =
-              '$orderCount saved ${orderCount == 1 ? 'order' : 'orders'}';
-        } else {
-          subtitle = 'Your cart is empty';
-        }
-
-        return Card(
-          clipBehavior: Clip.antiAlias,
-          child: ListTile(
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 14.w,
-              vertical: 6.h,
-            ),
-            onTap: onTap,
-            leading: Container(
-              width: 42.w,
-              height: 42.w,
-              decoration: BoxDecoration(
-                color: colors.primarySoft,
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-              child: Icon(
-                Icons.shopping_cart_outlined,
-                color: scheme.primary,
-                size: 21.r,
-              ),
-            ),
-            title: Text(
-              'My cart & orders',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            subtitle: Text(
-              subtitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (count > 0) ...[
-                  Container(
-                    constraints: BoxConstraints(
-                      minWidth: 22.w,
-                      minHeight: 22.w,
-                    ),
-                    padding: EdgeInsets.symmetric(horizontal: 6.w),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: scheme.primary,
-                      borderRadius: BorderRadius.circular(11.r),
-                    ),
-                    child: Text(
-                      '$count',
-                      style: TextStyle(
-                        color: scheme.onPrimary,
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 4.w),
-                ],
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 }

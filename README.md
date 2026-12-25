@@ -52,7 +52,22 @@ flutter run          # pick an emulator/device, or: flutter run -d chrome / -d w
 flutter test         # 40 tests: unit, bloc, router guard, end-to-end flow, layout at 5 screen sizes
 ```
 
-Tested with Flutter 3.50.3 / Dart 3.14.3. Dart package name: `stockpilot`; application/bundle id: `com.stockpilot.app`.
+## Versions
+
+| | Version |
+|---|---|
+| App | `1.0.0+1` |
+| Flutter SDK | `3.50.3` |
+| Dart SDK | `3.14.3` |
+| Package name | `stockpilot` |
+| Application / bundle ID | `com.stockpilot.app` |
+| Android Gradle plugin | `9.3.1` |
+| Kotlin Gradle plugin | `2.4.20` |
+| Flutter Gradle plugin loader | `1.0.0` |
+| compileSdk | `37` |
+| minSdk / targetSdk | set by Flutter (see `flutter.minSdkVersion` / `flutter.targetSdkVersion`) |
+| Java / JVM target | `17` |
+| coreLibraryDesugaring | `2.1.4` |
 
 ## Configuration
 

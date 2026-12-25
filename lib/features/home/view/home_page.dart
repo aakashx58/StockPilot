@@ -360,9 +360,9 @@ class _HomePageState extends State<HomePage> {
                 padding: EdgeInsets.only(bottom: 10.h),
                 child: HomePopularTile(
                   product: popular[index],
-                  rank: index + 1,
                   onTap: () => _openProduct(popular[index]),
-                  onAdd: () => _addToCart(popular[index]),
+                  // Only shopper accounts can add to cart; admins get no cart button.
+                  onAdd: isAdmin ? null : () => _addToCart(popular[index]),
                 ),
               ),
             ),

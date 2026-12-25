@@ -40,7 +40,6 @@ Previously the app was an undifferentiated admin console: every registered accou
 ### Non-Goals
 
 - No remote backend, multi-device sync or server-side authorization (all auth and RBAC enforcement is client-side on local data).
-- No customer storefront (cart, checkout, payments, orders).
 - No audit-log UI, password reset/email verification, or invite-only onboarding.
 - Product mutations are not persisted across app restarts (dummyjson simulates writes; the app keeps a session overlay).
 
@@ -211,9 +210,9 @@ New registrations default to **User**; an Admin can promote/demote other account
 7. Debug logs show `[I/auth]`, `[W/rbac]`, `[I/users]`, `[I/products]` entries; no passwords appear in logs.
 8. `flutter analyze` reports only pre-existing `material.dart` deprecation info notices.
 
-9. Cart is user‑only (shopper role); admin accounts cannot add to cart, checkout, or see a cart tab. Cart is accessible from the Profile page only for user accounts.
+9. Cart is user‑only (shopper role); admin accounts cannot add to cart or checkout. Cart is reachable from a cart badge button in the app bar (user role only). Order history lives on its own **Orders** page at `/orders`, reachable from the bottom navigation bar (user role only). Admins see no cart or orders entry points.
 
-10. Profile page hosts Theme mode switch, Terms & Conditions, Privacy Policy, About (v1.0.0), and a “My cart & orders” card (visible only for user‑role accounts). No cart or theme toggle appears in the app bar.
+10. Profile page hosts Theme mode switch, Terms & Conditions, Privacy Policy, About (v1.0.0), and Log out. No cart or theme toggle appears in the app bar; Cart appears as an app‑bar badge button for user accounts only.
 
 11. A Notification page is available at `/notifications`, opened from the app‑bar badge for all roles; currently a placeholder showing “No notifications yet” but structured for future order‑confirmation/shipment‑update lists.
 

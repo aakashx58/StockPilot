@@ -162,18 +162,53 @@ class _FeaturedProductCard extends StatelessWidget {
                       ),
                       const Spacer(),
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Expanded(
-                            child: Text(
-                              Formatters.price(product.price),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: scheme.primary,
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.w800,
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (product.hasDiscount)
+                                  Text(
+                                    Formatters.price(product.originalPrice),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: scheme.onSurfaceVariant,
+                                      fontSize: 10.sp,
+                                      decoration: TextDecoration.lineThrough,
+                                      decorationColor: scheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                Text(
+                                  Formatters.price(product.price),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: scheme.primary,
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
                             ),
+                          ),
+                          SizedBox(width: 6.w),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.star_rounded,
+                                size: 14.r,
+                                color: colors.rating,
+                              ),
+                              SizedBox(width: 2.w),
+                              Text(
+                                product.rating.toStringAsFixed(1),
+                                style: theme.textTheme.labelSmall,
+                              ),
+                            ],
                           ),
                           if (onAdd != null) ...[
                             SizedBox(width: 4.w),

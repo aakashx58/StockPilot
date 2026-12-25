@@ -119,9 +119,12 @@ class ProductCard extends StatelessWidget {
             onTap: onTap,
             child: Padding(
               padding: EdgeInsets.fromLTRB(12.w, 12.h, 4.w, 12.h),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ClipRRect(
+                  Row(
+                    children: [
+                      ClipRRect(
                     borderRadius: BorderRadius.circular(14.r),
                     child: ProductImage(
                       url: product.thumbnail,
@@ -179,6 +182,26 @@ class ProductCard extends StatelessWidget {
                                   ),
                                   if (product.hasDiscount) ...[
                                     SizedBox(width: 6.w),
+                                    Flexible(
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(
+                                          Formatters.price(product.originalPrice),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: scheme.onSurfaceVariant,
+                                            fontSize: 11.sp,
+                                            decoration: TextDecoration.lineThrough,
+                                            decorationColor: scheme.onSurfaceVariant,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                  if (product.hasDiscount) ...[
+                                    SizedBox(width: 6.w),
                                     Text(
                                       '-${product.discountPercentage.round()}%',
                                       style: TextStyle(
@@ -204,31 +227,39 @@ class ProductCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        SizedBox(height: 6.h),
-                        Wrap(
-                          spacing: 6.w,
-                          runSpacing: 4.h,
-                          children: [
-                            StatusBadge.stock(product.stock),
-                            if (product.isLocal)
-                              Tooltip(
-                                message:
-                                    'Created this session. dummyjson '
-                                    'does not persist new products.',
-                                child: StatusBadge(
-                                  label: 'Local',
-                                  color: scheme.secondary,
-                                  icon: Icons.cloud_off_rounded,
-                                ),
-                              ),
-                          ],
-                        ),
                       ],
                     ),
                   ),
-                  if (trailing != null) trailing,
+                  ],
+                ),
+                SizedBox(height: 6.h),
+                Wrap(
+                  spacing: 6.w,
+                  runSpacing: 4.h,
+                  children: [
+                    StatusBadge.stock(product.stock),
+                    if (product.isLocal)
+                      Tooltip(
+                        message:
+                            'Created this session. dummyjson '
+                            'does not persist new products.',
+                        child: StatusBadge(
+                          label: 'Local',
+                          color: scheme.secondary,
+                          icon: Icons.cloud_off_rounded,
+                        ),
+                      ),
+                  ],
+                ),
+                if (trailing != null) ...[
+                  SizedBox(height: 8.h),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: trailing,
+                  ),
                 ],
-              ),
+              ],
+            ),
             ),
           ),
         ),

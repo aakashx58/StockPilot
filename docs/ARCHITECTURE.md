@@ -118,7 +118,12 @@ lib/
     ├── auth/
     │   ├── bloc/                 # AuthBloc + AuthEvent/AuthState (part files)
     │   └── view/                 # splash_page, login_page, register_page, auth_scaffold
-    ├── dashboard/view/           # dashboard_shell (role-aware tabs/FAB), session_scope
+    ├── cart/
+    │   ├── bloc/                 # CartBloc + cart events/states
+    │   └── view/                 # cart_page, widgets
+    ├── dashboard/view/           # dashboard_shell (role-aware tabs/FAB/app bar actions), session_scope
+    ├── orders/
+    │   └── view/                 # orders_page (shopper order history)
     ├── products/
     │   ├── bloc/                 # ProductsBloc, ProductDetailBloc, ProductFormBloc
     │   └── view/                 # products_page, product_detail_page, product_form_page, widgets
@@ -182,6 +187,8 @@ Events/states extend `Equatable`; transient feedback is carried in `UiMessage` (
  ├── /products/new                     (Admin only; fullscreen dialog)
  ├── /products/:id/edit                (Admin only; requires Product in extra, else falls back to detail)
  └── /products/:id                     (detail)
+├── /cart                             (User only; full-screen, outside tab shell)
+└── /orders                           (User only; full-screen, outside tab shell)
 ```
 
 `AppRouter` refreshes on `_authBloc.stream.map(_sessionStatus).distinct()` where status is:

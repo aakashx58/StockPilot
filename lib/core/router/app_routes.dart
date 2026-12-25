@@ -15,6 +15,7 @@ abstract final class AppRoutes {
   static const products = '/products';
   static const profile = '/profile';
   static const cart = '/cart';
+  static const orders = '/orders';
   static const notifications = '/notifications';
   static const users = '/users';
   static const productNew = '/products/new';
@@ -102,7 +103,10 @@ abstract final class AppRoutes {
 
   /// Shopper-only screens: cart, checkout and receipts belong to role `user`.
   static bool _isUserOnly(String path) =>
-      path == cart || path.startsWith('$cart/');
+      path == cart ||
+      path.startsWith('$cart/') ||
+      path == orders ||
+      path.startsWith('$orders/');
 
   static bool _allowedFor(UserRole role, String location) {
     final path = Uri.tryParse(location)?.path ?? location;
