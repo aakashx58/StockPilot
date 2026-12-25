@@ -1,3 +1,7 @@
+<div align="center">
+<img width="100" height="100" src="https://github.com/user-attachments/assets/05874b42-a3d1-411b-bc36-8a0eeb6d7e58">
+</div>
+
 # StockPilot (Flutter · BLoC · go_router · get_it · Dio · ScreenUtil)
 
 A product catalogue, user and role management console with two roles:
@@ -9,6 +13,14 @@ A product catalogue, user and role management console with two roles:
 - **Users**: create, edit and delete registered accounts and their roles (an admin cannot change their own role or delete themselves, and the last admin cannot be removed or demoted)
 - **Products**: browse through the [dummyjson](https://dummyjson.com/docs/products) API; admins can create, edit, delete and adjust stock
 - **Logger**: `core/logging/app_logger.dart` — auth, RBAC denials, user/product changes
+
+# Screenshots
+<img alt="Screenshot_1798214408" src="https://github.com/user-attachments/assets/b553d03a-eb75-4fea-b3b7-b2dd6a4ac6ce" />
+<img alt="Screenshot_1798214404" src="https://github.com/user-attachments/assets/dacb72df-0d5b-411d-baed-6ee11d9f2d88" />
+<img alt="Screenshot_1798214396" src="https://github.com/user-attachments/assets/aa87f40d-a2a2-4878-95a5-b6c9a632d592" />
+<img alt="Screenshot_1798214391" src="https://github.com/user-attachments/assets/59adeccd-8010-4d9c-a4fc-89006ab23d40" />
+<img alt="Screenshot_1798214456" src="https://github.com/user-attachments/assets/42817b8d-d540-4e53-a7ea-792f99cab5ae" />
+
 
 ## Default accounts
 
