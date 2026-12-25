@@ -1,10 +1,28 @@
-# Product Manager (Flutter · BLoC · go_router · get_it · Dio · ScreenUtil)
+# StockPilot (Flutter · BLoC · go_router · get_it · Dio · ScreenUtil)
 
-A small admin app for managing registered users and products.
+A product catalogue, user and role management console with two roles:
 
-- **Auth**: register and log in against users stored locally with `shared_preferences`
-- **Users**: create, edit and delete registered users
-- **Products**: create, edit and delete products through the [dummyjson](https://dummyjson.com/docs/products) API
+- **Admin** — full access: manage products (add, edit, delete, adjust stock) and users (add, edit, delete, change role).
+- **User** — read-only product browsing: search/filter products and view details, no editing and no Users tab.
+
+- **Auth**: register and log in against users stored locally with `shared_preferences`; registration defaults to the `user` role (admin can be picked on registration or assigned later by an admin)
+- **Users**: create, edit and delete registered accounts and their roles (an admin cannot change their own role or delete themselves, and the last admin cannot be removed or demoted)
+- **Products**: browse through the [dummyjson](https://dummyjson.com/docs/products) API; admins can create, edit, delete and adjust stock
+- **Logger**: `core/logging/app_logger.dart` — auth, RBAC denials, user/product changes
+
+## Default accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@gmail.com` | `password@123` |
+| User | `user@gmail.com` | `password@123` |
+
+Seeded once on first launch (guarded by `default_admin_seeded` / `default_user_seeded` preferences so later edits or deletions are not undone).
+
+## Documentation
+
+- [Product Requirements Document (PRD)](docs/PRD.md)
+- [Architecture](docs/ARCHITECTURE.md)
 
 ## Run
 
@@ -14,7 +32,23 @@ flutter run          # pick an emulator/device, or: flutter run -d chrome / -d w
 flutter test         # 40 tests: unit, bloc, router guard, end-to-end flow, layout at 5 screen sizes
 ```
 
-Tested with Flutter 3.44 / Dart 3.12.
+Tested with Flutter 3.50.3 / Dart 3.14.3. Dart package name: `stockpilot`; application/bundle id: `com.stockpilot.app`.
+
+## Configuration
+
+- **Android flavors** – `development`, `qa`, `production` defined in `android/app/build.gradle.kts`.  
+  *Flavor names cannot start with `test` (both `test` and `testing` fail), so the test environment is `qa`.*  
+  - `development` → `--flavor development` (default debug session).  
+  - `qa` → `--flavor qa` with `--dart-define=APP_ENV=test` for test‑environment configs.  
+  - `production` → `--flavor production`.  
+- **VS Code launch configs** – `.vscode/launch.json` provides six configurations:  
+  Android Dev (`--flavor development`), Test/QA (`--flavor qa`, `--dart-define=APP_ENV=test`), Production (`--flavor production`), and Web/Desktop variants using `--dart-define=APP_ENV=...`.  
+- **No `.withValues` / `.withOpacity`** – all alpha / tinted colour variants are explicit tokens in `AppColors` (see `lib/core/theme/app_colors.dart`). No runtime colour math outside that file.  
+- **Shared layout primitives** – `AppLayout` (`railBreakpoint`, `maxContentWidth`, `gutter`), `AppScaffold`, `AppPageFrame`, and `AppSectionHeader` are used across DashboardShell, pages, AuthScaffold, Splash, Onboarding, and NotFound, ensuring consistent gutters, content width, and section headings.  
+- **Onboarding & splash** – `flutter_native_splash:create` has been run; Android/iOS/web splash assets and styles are generated. Onboarding slides have been tested at 5 screen sizes without overflow.  
+- **Dark neutral theme** – Dark tokens are near‑black charcoal (`#0F0F11` background, `#18181B` surface, `#232327` surfaceMuted), neutral grey borders/dividers, and transparent `surfaceTint`. Brand blue accents may remain where appropriate.  
+- **Home & cart** – Home uses `RefreshIndicator` around `_buildContent`; `_refreshableState` uses `LayoutBuilder` + `SingleChildScrollView` + `ConstrainedBox(minHeight)` instead of `SliverFillRemaining`. Cart is not visible in the app bar or bottom navigation; users open it from the Profile page. RBAC gating (`canShop` flag) prevents admin accounts from adding to cart or checking out.  
+- **Profile page** – Hub for Theme mode, Appearance (dark/light switch), Legal & more (Terms & Conditions, Privacy Policy, About v1.0.0), and a “My cart & orders” card visible only for user‑role accounts. No cart or theme toggle appears in the app bar.
 
 ## How it meets the requirements
 
@@ -25,6 +59,10 @@ Tested with Flutter 3.44 / Dart 3.12.
 | 3.1.3 Log in with credentials from local storage | `AuthRepository.login` against `UserRepository` (`shared_preferences`) |
 | 3.2.1 CRUD for registered users | Dashboard → **Users** tab (`UsersBloc`) |
 | 3.2.2 CRUD for products via the API | Dashboard → **Products** tab (`ProductsBloc`, `ProductDetailBloc`, `ProductFormBloc`) |
+| 3.3 Onboarding & splash | Onboarding slides fit all device classes (small phone, phone, landscape phone, tablet, desktop). Splash assets generated with `flutter_native_splash:create`. |
+| 3.4 Dark neutral theme | Dark tokens updated to neutral charcoal: background `#0F0F11`, surface `#18181B`, surfaceMuted `#232327`, neutral borders/divider greys, text neutral whites/greys; `ColorScheme` containers neutralized; `scrim`/`imageScrim` neutral black. |
+| 3.5 Home & cart | Home nested‑viewport/intrinsic error fixed; `RefreshIndicator` directly around `_buildContent`; `_refreshableState` uses `LayoutBuilder` + `SingleChildScrollView` + `ConstrainedBox(minHeight)`. Cart removed from app bar and bottom navigation; users open cart from Profile; RBAC gated (shopper‑only). |
+| 3.6 Profile page | Profile hub with Theme mode switch, Terms & Conditions, Privacy Policy, About (v1.0.0), and a “My cart & orders” card (user‑only). No cart or theme toggle in the app bar. |
 
 ### API endpoints used
 
