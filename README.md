@@ -15,6 +15,8 @@ A product catalogue, user and role management console with two roles:
 - **Logger**: `core/logging/app_logger.dart` — auth, RBAC denials, user/product changes
 
 # Screenshots
+
+<img width="1344" height="2992" alt="Screenshot_1798214922" src="https://github.com/user-attachments/assets/8689bbc6-d948-4724-bb64-2e3a4070040e" />
 <img alt="Screenshot_1798214408" src="https://github.com/user-attachments/assets/b553d03a-eb75-4fea-b3b7-b2dd6a4ac6ce" />
 <img alt="Screenshot_1798214404" src="https://github.com/user-attachments/assets/dacb72df-0d5b-411d-baed-6ee11d9f2d88" />
 <img alt="Screenshot_1798214396" src="https://github.com/user-attachments/assets/aa87f40d-a2a2-4878-95a5-b6c9a632d592" />
