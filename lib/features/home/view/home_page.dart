@@ -427,24 +427,6 @@ class _HomeIntro extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(width: 8.w),
-            IconButton.filledTonal(
-              tooltip: 'Refresh Home',
-              onPressed: refreshing ? null : onRefresh,
-              icon: refreshing
-                  ? SizedBox.square(
-                      dimension: 18.r,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        color: scheme.primary,
-                      ),
-                    )
-                  : Icon(Icons.refresh_rounded, size: 21.r),
-              style: IconButton.styleFrom(
-                minimumSize: Size(42.w, 42.h),
-                maximumSize: Size(42.w, 42.h),
-              ),
-            ),
           ],
         ),
         SizedBox(height: 12.h),

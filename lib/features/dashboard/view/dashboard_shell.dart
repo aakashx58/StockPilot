@@ -4,7 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/app_dialogs.dart';
 import '../../../core/widgets/app_layout.dart';
 import '../../../data/models/app_user.dart';
 import '../../auth/bloc/auth_bloc.dart';
@@ -84,19 +83,6 @@ class DashboardShell extends StatelessWidget {
     initialLocation: branchIndex == navigationShell.currentIndex,
   );
 
-  Future<void> _logout(BuildContext context) async {
-    final authBloc = context.read<AuthBloc>();
-    final confirmed = await showConfirmDialog(
-      context,
-      title: 'Log out?',
-      message: 'You will need to sign in again to access StockPilot.',
-      confirmLabel: 'Log out',
-      icon: Icons.logout_rounded,
-    );
-    // The router's auth guard takes care of navigating to /login.
-    if (confirmed) authBloc.add(const AuthLogoutRequested());
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -145,8 +131,6 @@ class DashboardShell extends StatelessWidget {
           ],
         ),
         actions: [
-        if (user != null)
-          _AccountMenu(user: user, onLogout: () => _logout(context)),
         // Notification button with unread count badge.
         if (user != null) ...[
           BlocBuilder<CartBloc, CartState>(
@@ -226,39 +210,3 @@ class DashboardShell extends StatelessWidget {
   }
 }
 
-class _AccountMenu extends StatelessWidget {
-  const _AccountMenu({required this.user, required this.onLogout});
-
-  final AppUser user;
-  final VoidCallback onLogout;
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<String>(
-      tooltip: 'Account',
-      offset: const Offset(0, 52),
-      onSelected: (value) {
-        if (value == 'logout') onLogout();
-      },
-      itemBuilder: (_) => [
-        PopupMenuItem(
-          enabled: false,
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(user.name),
-            subtitle: Text('${user.email} · ${user.role.label}'),
-          ),
-        ),
-        const PopupMenuDivider(),
-        const PopupMenuItem(
-          value: 'logout',
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.logout_rounded),
-            title: Text('Log out'),
-          ),
-        ),
-      ],
-    );
-  }
-}
