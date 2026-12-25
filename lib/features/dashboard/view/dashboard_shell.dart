@@ -154,7 +154,7 @@ class DashboardShell extends StatelessWidget {
               final unread = cartState.lastOrder != null ? 1 : 0;
               return IconButton(
                 tooltip: 'Notifications',
-                onPressed: () => context.pushNamed('/notifications'),
+                  onPressed: () => context.push('/notifications'),
                 icon: Badge(
                   label: unread > 0 ? Text('$unread', style: const TextStyle(fontSize: 10)) : null,
                   child: const Icon(Icons.notifications_outlined),
