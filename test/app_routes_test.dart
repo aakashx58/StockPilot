@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stockpilot/core/enums/user_role.dart';
 import 'package:stockpilot/core/router/app_routes.dart';
 import 'package:stockpilot/data/models/app_user.dart';
 import 'package:stockpilot/features/auth/bloc/auth_bloc.dart';

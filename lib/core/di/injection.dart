@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../data/models/app_user.dart';
 import '../../data/models/product.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/cart_repository.dart';
@@ -16,7 +15,8 @@ import '../../features/products/bloc/product_detail_bloc.dart';
 import '../../features/products/bloc/product_form_bloc.dart';
 import '../../features/products/bloc/products_bloc.dart';
 import '../../features/users/bloc/users_bloc.dart';
-import '../config/app_environment.dart';
+import '../enums/app_environment.dart';
+import '../enums/user_role.dart';
 import '../logging/app_logger.dart';
 import '../network/dio_client.dart';
 import '../notifications/notification_service.dart';

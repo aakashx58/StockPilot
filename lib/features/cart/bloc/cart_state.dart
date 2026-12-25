@@ -1,7 +1,5 @@
 part of 'cart_bloc.dart';
 
-enum CartStatus { initial, loading, ready }
-
 final class CartState extends Equatable {
   const CartState({
     this.status = CartStatus.initial,

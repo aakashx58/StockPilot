@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
-import '../config/app_environment.dart';
+import '../enums/app_environment.dart';
 import '../errors/app_exception.dart';
 
 abstract final class ApiConfig {

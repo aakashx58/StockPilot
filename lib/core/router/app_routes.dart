@@ -1,5 +1,6 @@
 import '../../data/models/app_user.dart';
 import '../../features/auth/bloc/auth_bloc.dart';
+import '../enums/user_role.dart';
 import '../logging/app_logger.dart';
 
 /// Route paths, in one place so screens never hard-code URLs.

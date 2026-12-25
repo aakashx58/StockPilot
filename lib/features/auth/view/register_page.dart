@@ -3,13 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/enums/user_role.dart';
 import '../../../core/ui_message.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_dialogs.dart';
 import '../../../core/widgets/loading_button.dart';
 import '../../../core/widgets/password_field.dart';
 import '../../../core/widgets/role_selector.dart';
-import '../../../data/models/app_user.dart';
 import '../bloc/auth_bloc.dart';
 import 'widgets/auth_scaffold.dart';
 
