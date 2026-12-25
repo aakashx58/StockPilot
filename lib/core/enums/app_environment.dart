@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-import 'environments/development_environment.dart';
-import 'environments/environment_definition.dart';
-import 'environments/production_environment.dart';
-import 'environments/test_environment.dart';
+import '../config/environments/development_environment.dart';
+import '../config/environments/environment_definition.dart';
+import '../config/environments/production_environment.dart';
+import '../config/environments/test_environment.dart';
 
 /// Build/run environments supported by StockPilot.
 ///

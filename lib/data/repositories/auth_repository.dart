@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/enums/user_role.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/security/password_hasher.dart';
 import '../models/app_user.dart';

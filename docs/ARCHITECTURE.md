@@ -64,12 +64,13 @@ flowchart TB
     AuthRepo[AuthRepository]
     UserRepo[UserRepository]
     ProductRepo[ProductRepository]
-    Models[AppUser/UserRole · Product · ProductCategory]
+    Models[AppUser · Product · ProductCategory]
   end
 
   subgraph Core["Core (core/)"]
     Router[AppRouter + AppRoutes guard]
     DI[get_it configureDependencies]
+    Enums[Shared enums: user_role, app_environment, ...]
     Logger[AppLogger]
     Theme[AppTheme + Responsive]
     Net[Dio client + ApiException]
@@ -96,6 +97,8 @@ lib/
 ├── app.dart                      # ScreenUtilInit, BlocProvider<AuthBloc>, MaterialApp.router
 ├── core/
 │   ├── di/injection.dart         # get_it registrations + default account seeding
+│   ├── enums/                    # Shared enums: user_role, app_environment, users_status,
+│   │                             # app_theme_mode, products_status, product_form_status, cart_status
 │   ├── errors/app_exception.dart # AppException, ApiException, Dio mapping
 │   ├── logging/app_logger.dart   # AppLogger (tagged, dart:developer + debugPrint)
 │   ├── network/dio_client.dart   # createDio(): base URL, timeouts, interceptors
@@ -109,7 +112,7 @@ lib/
 │   ├── utils/                    # validators, formatters, responsive helpers
 │   └── widgets/                  # Shared UI: role_selector, password_field, dialogs, ...
 ├── data/
-│   ├── models/                   # app_user (UserRole), product, product_category
+│   ├── models/                   # app_user, product, product_category
 │   └── repositories/             # auth_repository, user_repository, product_repository
 └── features/
     ├── auth/
@@ -226,7 +229,7 @@ Pure static function `redirect(AuthState auth, Uri location)`:
 
 ### 7.4 Enforcement Layers (Defense in Depth)
 
-1. **Model**: `UserRole` (`admin`, `user`), `AppUser.isAdmin`, missing legacy role → `admin`.
+1. **Model**: `UserRole` (`admin`, `user`) lives in `core/enums/user_role.dart`; `AppUser.isAdmin`, missing legacy role → `admin`.
 2. **Routing**: `AppRoutes.redirect` blocks admin-only URLs and sanitizes remembered paths.
 3. **UI**: tabs/FAB/menus/actions hidden or disabled for non-admins.
 4. **Action boundary**: `openUserForm` computes `isSelf` and sends `role: null` on self-edit (no role change can be attempted); self-delete disabled.
@@ -259,7 +262,7 @@ Pure static function `redirect(AuthState auth, Uri location)`:
 }
 ```
 
-- `UserRole` enum with `isAdmin` and `label` (`Admin`/`User`).
+- `UserRole` enum (`core/enums/user_role.dart`) with `isAdmin` and `label` (`Admin`/`User`).
 - `fromJson` maps `role` `'admin'`/`'user'`; any missing/unknown value defaults to `admin` for legacy records saved before RBAC existed.
 - `toJson` persists `role.name`. `copyWith` supports name/email/passwordHash/salt/role. Equatable includes `role`.
 - `First` initials helper for avatars.

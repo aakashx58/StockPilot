@@ -112,10 +112,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   color: colors.secondaryGlow,
                 ),
               ),
-              Positioned(
+              const Positioned(
                 bottom: 120,
                 left: -110,
-                child: _Glow(
+                child: const _Glow(
                   size: 240,
                   color: AppColors.logoAzureGlow,
                 ),
@@ -200,7 +200,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                   child: _finishing
                                       ? SizedBox.square(
                                           dimension: 20.r,
-                                          child: CircularProgressIndicator(
+                                          child:
+                                              const CircularProgressIndicator(
                                             strokeWidth: 2.4,
                                             color: AppColors.logoNavy,
                                           ),
@@ -560,11 +561,11 @@ class _WhiteCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.onBrand,
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: AppColors.logoNavyShadow,
             blurRadius: 22,
-            offset: const Offset(0, 10),
+            offset: Offset(0, 10),
           ),
         ],
       ),
@@ -669,20 +670,20 @@ class _DiscoverArtwork extends StatelessWidget {
                     color: colors.onBrand,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Row(
+                  child: const Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.search_rounded,
                         color: AppColors.logoBright,
                         size: 18,
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Search products…',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.logoBlueMuted,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -942,7 +943,7 @@ class _CartArtwork extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: colors.onBrand,
                     shape: BoxShape.circle,
-                    boxShadow: [
+                    boxShadow: const [
                       BoxShadow(
                         color: AppColors.logoNavyShadow,
                         blurRadius: 8,
@@ -1095,9 +1096,9 @@ class _CheckoutArtwork extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                _ReceiptRow(label: '2 items', value: '\$248.00'),
+                const _ReceiptRow(label: '2 items', value: '\$248.00'),
                 const SizedBox(height: 4),
-                _ReceiptRow(label: 'Shipping', value: 'Free'),
+                const _ReceiptRow(label: 'Shipping', value: 'Free'),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 6),
                   child: _Line(width: 192, height: 1),
@@ -1300,7 +1301,7 @@ class _NotificationsArtwork extends StatelessWidget {
             radius: 16,
             child: Row(
               children: [
-                _CircleIcon(
+                const _CircleIcon(
                   icon: Icons.dark_mode_rounded,
                   size: 28,
                   background: AppColors.onBrandTintStrong,

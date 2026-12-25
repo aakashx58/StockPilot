@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../enums/app_theme_mode.dart';
+
 /// User-selectable appearance mode persisted in `shared_preferences`.
 ///
 /// Event-driven [Bloc] (no Cubit): [ThemeStarted] restores the saved mode and
 /// [ThemeToggled] flips light <-> dark and persists it under [storageKey].
-enum AppThemeMode { light, dark }
-
 class ThemeState extends Equatable {
   const ThemeState(this.mode);
 

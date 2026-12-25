@@ -177,7 +177,7 @@ class _HeroDealCard extends StatelessWidget {
               child: Container(
                 width: 158.w,
                 height: 158.w,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: AppColors.onBrandFaint,
                   shape: BoxShape.circle,
                 ),
@@ -191,7 +191,7 @@ class _HeroDealCard extends StatelessWidget {
               child: Container(
                 width: 140.w,
                 height: 140.w,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: AppColors.onBrandFaint,
                   shape: BoxShape.circle,
                 ),

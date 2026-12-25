@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stockpilot/app.dart';
 import 'package:stockpilot/core/di/injection.dart';
+import 'package:stockpilot/core/enums/user_role.dart';
 import 'package:stockpilot/core/utils/responsive.dart';
-import 'package:stockpilot/data/models/app_user.dart';
 import 'package:stockpilot/data/repositories/auth_repository.dart';
 import 'package:stockpilot/data/repositories/user_repository.dart';
 

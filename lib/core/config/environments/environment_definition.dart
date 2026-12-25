@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 /// - `test_environment.dart`
 /// - `production_environment.dart`
 ///
-/// [AppEnvironment] in `lib/core/config/app_environment.dart` resolves which
+/// [AppEnvironment] in `lib/core/enums/app_environment.dart` resolves which
 /// definition is active for the current process.
 @immutable
 class EnvironmentDefinition {

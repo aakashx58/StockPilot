@@ -1,7 +1,5 @@
 part of 'users_bloc.dart';
 
-enum UsersStatus { loading, ready }
-
 final class UsersState extends Equatable {
   const UsersState({
     this.status = UsersStatus.loading,

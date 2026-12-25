@@ -90,8 +90,8 @@ class NotificationService {
         'Order ${receipt.shortId} • ${receipt.itemCount} $itemLabel • '
         '${receipt.formattedTotal}';
     try {
-      final details = NotificationDetails(
-        android: AndroidNotificationDetails(
+      const details = NotificationDetails(
+        android: const AndroidNotificationDetails(
           'orders',
           'Order updates',
           channelDescription: 'Order confirmations and purchase receipts',

@@ -1,7 +1,5 @@
 part of 'products_bloc.dart';
 
-enum ProductsStatus { initial, loading, success, failure }
-
 final class ProductsState extends Equatable {
   const ProductsState({
     this.status = ProductsStatus.initial,

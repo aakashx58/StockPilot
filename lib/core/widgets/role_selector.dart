@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../data/models/app_user.dart';
+import '../enums/user_role.dart';
 
 /// Admin/User role picker shared by registration and the user form.
 class RoleSelector extends StatelessWidget {

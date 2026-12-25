@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/enums/product_form_status.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../data/models/product.dart';
@@ -19,8 +20,6 @@ final class ProductFormSubmitted extends Equatable {
 }
 
 // ---- State -----------------------------------------------------------------
-
-enum ProductFormStatus { idle, submitting, success, failure }
 
 final class ProductFormState extends Equatable {
   const ProductFormState({
